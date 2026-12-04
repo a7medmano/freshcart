@@ -34,7 +34,7 @@ export class CartService {
   checkOut(cartID: string, userData: {}): Observable<any> {
     return this._HttpClient.post(
       this.baseURL +
-        `/api/v1/orders/checkout-session/${cartID}?url=https://freshcart-ahmed.vercel.app`,
+        `/api/v1/orders/checkout-session/${cartID}?url=https://freshcart-ng.vercel.app`,
       { shippingAddress: userData }
     );
   }
