@@ -10,11 +10,14 @@ Live: https://freshcart-ng.vercel.app/
 
 Live demo: https://freshcart-ng.vercel.app/
 
-The app opens on the login page because every other route needs an account.
+Captured while signed in to a demo account. Everything past the login page needs an account.
 
 <p>
-  <img src="docs/screenshots/desktop.webp" alt="freshcart on desktop" width="68%" />
-  <img src="docs/screenshots/mobile.webp" alt="freshcart on a phone" width="22%" />
+  <img src="docs/screenshots/home-desktop.webp" alt="FreshCart home page on desktop" width="48%" />
+  <img src="docs/screenshots/products-desktop.webp" alt="FreshCart products page on desktop" width="48%" />
+</p>
+<p>
+  <img src="docs/screenshots/products-mobile.webp" alt="FreshCart products page on a phone" width="24%" />
 </p>
 
 ## Stack
