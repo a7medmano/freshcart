@@ -6,6 +6,17 @@ An e-commerce front end in Angular: browse products, search, categories, brands,
 
 Live: https://freshcart-ng.vercel.app/
 
+## Screenshots
+
+Live demo: https://freshcart-ng.vercel.app/
+
+The app opens on the login page because every other route needs an account.
+
+<p>
+  <img src="docs/screenshots/desktop.webp" alt="freshcart on desktop" width="68%" />
+  <img src="docs/screenshots/mobile.webp" alt="freshcart on a phone" width="22%" />
+</p>
+
 ## Stack
 
 - Angular 22.3, standalone components, signals, lazy-loaded routes, no NgModules. Application builder (`@angular/build:application`).
