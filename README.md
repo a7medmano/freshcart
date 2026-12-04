@@ -4,7 +4,7 @@ Built: 2026
 
 An e-commerce front end in Angular: browse products, search, categories, brands, cart, wishlist, checkout and order history, all against a practice REST API.
 
-Live: https://freshcart-ahmed.vercel.app/
+Live: https://freshcart-ng.vercel.app/
 
 ## Stack
 
@@ -37,7 +37,7 @@ Live: https://freshcart-ahmed.vercel.app/
 
 Real: every product, category, subcategory, brand, cart line, wishlist item and order comes from a live REST API at runtime, `https://ecommerce.routemisr.com`, a practice e-commerce API. Sign-up, sign-in and password reset are real requests too, so an account registered here exists on that server.
 
-Demo: it is a practice API with practice catalogue data, and this is not a real store. Checkout asks the API for a Stripe Checkout session and sends the browser there (`window.open(response.session.url)`), so card details are typed on Stripe and never in this app. The return URL after payment is set in `src/app/services/cart.service.ts` to the live site, `https://freshcart-ahmed.vercel.app/`.
+Demo: it is a practice API with practice catalogue data, and this is not a real store. Checkout asks the API for a Stripe Checkout session and sends the browser there (`window.open(response.session.url)`), so card details are typed on Stripe and never in this app. The return URL after payment is set in `src/app/services/cart.service.ts` to the live site, `https://freshcart-ng.vercel.app/`.
 
 Auth is demo-grade on purpose: the token lives in `localStorage`, the guard only checks that a token exists, and `jwt-decode` reads the user id out of it on the client. Fine for a portfolio project, not a security model to copy.
 
