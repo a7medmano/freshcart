@@ -19,13 +19,12 @@ export class WishListComponent implements OnInit{
 
   allProductResponse: Product[] = [];
 
-
   ngOnInit(): void {
     this._WishlishService.getUserWishList().subscribe({
       next:(response)=>{
         this.allProductResponse = response.data        
       },error:(err)=>{
-        console.log(err);
+        this._ToastrService.error('Something went wrong. Please try again.');
       }
     })
   }
@@ -34,7 +33,7 @@ export class WishListComponent implements OnInit{
     this._CartService.addToCart(id).subscribe({
       next:(response)=>{
         this._ToastrService.success(response.message)
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)//editing in behavior subject
+        this._CartService.numberOfCartItems.next(response.numOfCartItems)// keep the header count in sync
       }
     })
   }
@@ -47,11 +46,11 @@ export class WishListComponent implements OnInit{
             this.allProductResponse = response.data
             this._WishlishService.wishListCount.next(response.data.length)
           },error:(err)=>{
-            console.log(err);
+            this._ToastrService.error('Something went wrong. Please try again.');
             
           }
         })
-      },error:(err)=>{console.log(err);
+      },error:(err)=>{this._ToastrService.error('Something went wrong. Please try again.');
       }
     })    
   }

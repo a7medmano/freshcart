@@ -78,7 +78,7 @@ export class ForgotPasswordComponent {
       error: (err) => {
         this.serverErrorResponse = err.error.message;
         this.isLoading = false;
-        console.log(err);
+        this._ToastrService.error('Something went wrong. Please try again.');
       },
     });
   }

@@ -3,7 +3,6 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/c
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
 
-
 @Injectable()
 export class MyHttpInterceptor implements HttpInterceptor {
 

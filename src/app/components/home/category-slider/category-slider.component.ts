@@ -20,9 +20,6 @@ export class CategorySliderComponent implements OnInit {
     this._GetCategoryService.getAllCategories().subscribe({
       next:(response)=>{
         this.allCategoriesResponse = response.data
-      },
-      error:(err)=>{
-        console.log(err);
       }
     })
   }

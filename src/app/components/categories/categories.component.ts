@@ -27,7 +27,7 @@ export class CategoriesComponent implements OnInit {
     this._GetCategoryService.getSubCategory(subCatID).subscribe({
       next: (response) => {
         this.subCategory = response.data;
-        this.subCategory.mainName = subCatName; // adding custom key:value to the subCategory object
+        this.subCategory.mainName = subCatName; // display name for the subcategory
       },
     });
   }

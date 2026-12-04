@@ -31,11 +31,6 @@ export class AllordersComponent implements OnInit {
       }
     })
 
-
   }
-
-
-
-
 
 }

@@ -24,7 +24,6 @@ export class MainLayoutComponent implements OnInit {
   wishListCount:number = 0;
 
   ngOnInit(): void {
-    // always keep listenning
     this._CartService.numberOfCartItems.subscribe({
       next: (data) => {
         this.myCart = data;
@@ -37,7 +36,7 @@ export class MainLayoutComponent implements OnInit {
       }
     })
 
-    // call get cart API upon refresh mainLayout
+    // load cart state on refresh
     this._CartService.getUserCart().subscribe({
       next: (response) => {
         this._CartService.numberOfCartItems.next(response.numOfCartItems);
@@ -49,7 +48,6 @@ export class MainLayoutComponent implements OnInit {
         this._WishlishService.wishListCount.next(response.count)
       }
     })
-
 
   }
 
@@ -70,7 +68,6 @@ export class MainLayoutComponent implements OnInit {
     }
   }
 
-
   autoClose():void{
     document.querySelector("#navbarSupportedContent")?.classList.remove("show")    
   }
@@ -78,6 +75,4 @@ export class MainLayoutComponent implements OnInit {
   
 
 }
-
-
 

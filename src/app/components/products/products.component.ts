@@ -25,30 +25,27 @@ export class ProductsComponent implements OnInit {
 
   myWishListItems:string[]=[]
 
-
   allProductResponse: Product[] = [];
   pageSize:number=0
   currentPage:number=0
   totalItems:number=0
 
-
-
   ngOnInit(): void {
-    this._ProductService.getAllProducts().subscribe({
-      next: (response) => {
-        this.allProductResponse = response.data;
-        this.pageSize = response.metadata.limit
-        this.currentPage = response.metadata.currentPage
-        this.totalItems = response.results
+    this._ProductService.getAllProductsAllPages().subscribe({
+      next: (products) => {
+        this.allProductResponse = products;
+        this.pageSize = 40
+        this.currentPage = 1
+        this.totalItems = products.length
       },
       error: (err) => {
-        console.log(err);
+        this._ToastrService.error('Something went wrong. Please try again.');
       },
     });
 
     this._WishlishService.getUserWishList().subscribe({
       next:(response)=>{        
-        this.myWishListItems = response.data.map( (items:any)=>items._id ) // converting array of object to array of strings [id,id]
+        this.myWishListItems = response.data.map( (items:any)=>items._id ) // keep the wishlist as a list of ids
     }})
   }
 
@@ -62,18 +59,7 @@ export class ProductsComponent implements OnInit {
   }
 
   pageChanged(event:any):void{
-    this._ProductService.getAllProducts(event).subscribe({
-      next: (response) => {
-        this.allProductResponse = response.data;
-        this.pageSize = response.metadata.limit
-        this.currentPage = response.metadata.currentPage
-        this.totalItems = response.results
-      },
-      error: (err) => {
-        console.log(err);
-      },
-    });
-    
+    this.currentPage = event
   }
 
   addToWishList(id:string):void{
@@ -83,7 +69,7 @@ export class ProductsComponent implements OnInit {
         this.myWishListItems = response.data
         this._ToastrService.success(response.message)        
       },error:(err)=>{
-        console.log(err); 
+        this._ToastrService.error('Something went wrong. Please try again.'); 
       }
     })
 
@@ -95,11 +81,9 @@ export class ProductsComponent implements OnInit {
       next:(response)=>{
         this.myWishListItems = response.data
         this._WishlishService.wishListCount.next(response.data.length)
-      },error:(err)=>{console.log(err);
+      },error:(err)=>{this._ToastrService.error('Something went wrong. Please try again.');
       }
     })    
   }
-
-
 
 }

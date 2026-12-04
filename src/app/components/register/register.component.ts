@@ -4,7 +4,6 @@ import { FormBuilder, FormGroup, Validators ,ReactiveFormsModule } from '@angula
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 
-
 @Component({
     selector: 'register',
     imports: [ReactiveFormsModule],

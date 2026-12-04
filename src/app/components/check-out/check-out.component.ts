@@ -38,11 +38,8 @@ export class CheckOutComponent implements OnInit{
           window.open(response.session.url,"_self")
           
         }
-        console.log(response);  
       }
     })    
   }
-
-
 
 }

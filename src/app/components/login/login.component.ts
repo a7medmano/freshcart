@@ -18,7 +18,6 @@ export class LoginComponent {
   isLoading:boolean = false
   serverErrorResponse:string=""
 
-
   loginForm:FormGroup = this._FormBuilder.group({
     email:["",[Validators.required,Validators.email]],
     password:["",[Validators.required,]],

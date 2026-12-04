@@ -24,6 +24,6 @@ children:[
   {path:"register",loadComponent:()=>import("./components/register/register.component").then((m)=>m.RegisterComponent)},
   {path:"resetPassword",loadComponent:()=>import("./components/forgot-password/forgot-password.component").then((m)=>m.ForgotPasswordComponent)},
 ]},
-//not found
+// not found
 {path:"**",loadComponent:()=>import("./components/not-found/not-found.component").then((m)=>m.NotFoundComponent),title:"Not Found 404"}
 ];

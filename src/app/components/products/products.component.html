@@ -10,14 +10,13 @@
   <div class="row">
     @for (
       product of allProductResponse
+      | search : searchTerm
       | paginate
       : {
       id: 'pages',
       itemsPerPage: pageSize,
-      currentPage: currentPage,
-      totalItems: totalItems
+      currentPage: currentPage
     }
-    | search : searchTerm
     ; track
     product) {
     <div

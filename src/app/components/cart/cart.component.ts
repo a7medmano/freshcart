@@ -22,7 +22,7 @@ export class CartComponent implements OnInit {
   cartID:string = ""
 
   ngOnInit(): void {
-    this._AuthService.saveTokenGlobal(); // only to check there is saved token
+    this._AuthService.saveTokenGlobal();
 
     this._CartService.getUserCart().subscribe({
       next: (response) => {
@@ -40,9 +40,6 @@ export class CartComponent implements OnInit {
         this.cartItems = response.data;
         this._CartService.numberOfCartItems.next(response.numOfCartItems)
       },
-      error: (err) => {
-        console.log(err);
-      },
     });
   }
 
@@ -50,9 +47,6 @@ export class CartComponent implements OnInit {
     this._CartService.updateCount(id, quantity).subscribe({
       next: (response) => {
         this.cartItems = response.data
-      },
-      error: (err) => {
-        console.log(err);
       },
     });
   }

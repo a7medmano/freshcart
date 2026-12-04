@@ -13,7 +13,7 @@
   </div>
   <div class="row">
     @for (
-      product of allProductResponse.slice(0, 18) | search : searchTerm
+      product of (allProductResponse | search : searchTerm).slice(0, 18)
       ; track
       product) {
       <div

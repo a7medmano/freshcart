@@ -37,18 +37,18 @@ export class HomeComponent implements OnInit {
   myWishListItems:string[]=[]
 
   ngOnInit(): void {
-    this._ProductService.getAllProducts().subscribe({
-      next: (response) => {
-        this.allProductResponse = response.data;
+    this._ProductService.getAllProductsAllPages().subscribe({
+      next: (products) => {
+        this.allProductResponse = products;
       },
       error: (err) => {
-        console.log(err);
+        this._ToastrService.error('Something went wrong. Please try again.');
       },
     });
 
     this._WishlishService.getUserWishList().subscribe({
       next:(response)=>{        
-        this.myWishListItems = response.data.map( (items:any)=>items._id ) // converting array of object to array of strings [id,id]
+        this.myWishListItems = response.data.map( (items:any)=>items._id ) // keep the wishlist as a list of ids
     }})
   }
 
@@ -56,12 +56,11 @@ export class HomeComponent implements OnInit {
     this._CartService.addToCart(id).subscribe({
       next:(response)=>{
         this._ToastrService.success(response.message)
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)//editing in behavior subject
+        this._CartService.numberOfCartItems.next(response.numOfCartItems)// keep the header count in sync
         
       }
     })
   }
-
 
   addToWishList(id:string):void{
     this._WishlishService.addToWishList(id).subscribe({
@@ -70,7 +69,7 @@ export class HomeComponent implements OnInit {
         this.myWishListItems = response.data
         this._ToastrService.success(response.message)        
       },error:(err)=>{
-        console.log(err); 
+        this._ToastrService.error('Something went wrong. Please try again.'); 
       }
     })
 
@@ -82,12 +81,9 @@ export class HomeComponent implements OnInit {
       next:(response)=>{
         this.myWishListItems = response.data
         this._WishlishService.wishListCount.next(response.data.length)
-      },error:(err)=>{console.log(err);
+      },error:(err)=>{this._ToastrService.error('Something went wrong. Please try again.');
       }
     })    
   }
-
-
-
 
 }
