@@ -1,0 +1,179 @@
+<form
+  class="w-75 mx-auto p-md-4 rounded-4 shadow"
+  [formGroup]="registerForm"
+  (ngSubmit)="sendRegisterData()"
+  >
+  <h2>Register Now :</h2>
+
+  <!-- input -->
+  <div class="w-75 mx-auto mb-4">
+    <label for="name">Name:</label>
+    <input type="text" formControlName="name" id="name" class="form-control" />
+
+    <!-- erros alret div -->
+    @if (
+      registerForm.get('name')?.errors &&
+      (registerForm.get('name')?.touched ||
+      registerForm.get('name')?.value.length > 0)
+      ) {
+      <div
+        class="text-danger"
+        >
+        @if (registerForm.get('name')?.getError('required')) {
+          <p>
+            -Name is Required
+          </p>
+        }
+        @if (registerForm.get('name')?.getError('minlength')) {
+          <p>
+            -Min Length :3
+          </p>
+        }
+        @if (registerForm.get('name')?.getError('maxlength')) {
+          <p>
+            -Max Length :20
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- input -->
+  <div class="w-75 mx-auto mb-4">
+    <label for="email">Email:</label>
+    <input
+      type="email"
+      formControlName="email"
+      id="email"
+      class="form-control"
+      />
+
+    <!-- erros alret div -->
+    @if (
+      registerForm.get('email')?.errors &&
+      (registerForm.get('email')?.touched ||
+      registerForm.get('email')?.value.length > 0)
+      ) {
+      <div
+        class="text-danger"
+        >
+        @if (registerForm.get('email')?.getError('required')) {
+          <p>
+            -Email is Required
+          </p>
+        }
+        @if (registerForm.get('email')?.getError('email')) {
+          <p>
+            -Invalid Email Form eg:xyz&#64;mail.com
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- input -->
+  <div class="w-75 mx-auto mb-4">
+    <label for="password">Password:</label>
+    <input
+      type="password"
+      formControlName="password"
+      id="password"
+      class="form-control"
+      />
+
+    <!-- erros alret div -->
+    @if (
+      registerForm.get('password')?.errors &&
+      (registerForm.get('password')?.touched ||
+      registerForm.get('password')?.value.length > 0)
+      ) {
+      <div
+        class="text-danger"
+        >
+        @if (registerForm.get('password')?.getError('required')) {
+          <p>
+            -Password is Required
+          </p>
+        }
+        @if (registerForm.get('password')?.getError('pattern')) {
+          <p>
+            -( Must start with UpperCase Letter) <br />
+            -( At least 6 characters)
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- input -->
+  <div class="w-75 mx-auto mb-4">
+    <label for="rePassword">Re-password:</label>
+    <input
+      type="password"
+      formControlName="rePassword"
+      id="rePassword"
+      class="form-control"
+      />
+
+    <!-- erros alret div -->
+    @if (
+      registerForm.get('rePassword')?.errors &&
+      (registerForm.get('rePassword')?.touched ||
+      registerForm.get('rePassword')?.value.length > 0)
+      ) {
+      <div
+        class="text-danger"
+        >
+        @if (registerForm.get('rePassword')?.getError('notmatch')) {
+          <p>
+            - Not Matching Password
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- input -->
+  <div class="w-75 mx-auto mb-4">
+    <label for="phone">Phone:</label>
+    <input type="tel" formControlName="phone" id="phone" class="form-control" />
+
+    <!-- erros alret div -->
+    @if (
+      registerForm.get('phone')?.errors &&
+      (registerForm.get('phone')?.touched ||
+      registerForm.get('phone')?.value.length > 0)
+      ) {
+      <div
+        class="text-danger"
+        >
+        @if (registerForm.get('phone')?.getError('required')) {
+          <p>
+            -Phone is Required
+          </p>
+        }
+        @if (registerForm.get('phone')?.getError('pattern')) {
+          <p>
+            - Only Valid Egyptian Number
+          </p>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- API Response -->
+  <p class="text-center text-danger">{{ serverErrorResponse }}</p>
+
+  <button
+    class="btn btn-main ms-auto d-block"
+    [disabled]="registerForm.invalid"
+    (click)="sendRegisterData()"
+    >
+    @if (isLoading) {
+      <i class="fas fa-spin fa-spinner"></i>
+    }
+    @if (!isLoading) {
+      <span>Register Now</span>
+    }
+  </button>
+</form>

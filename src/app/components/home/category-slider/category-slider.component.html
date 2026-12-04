@@ -1,0 +1,12 @@
+<section class="mt-5">
+  <h2 class="h4">Shop Popular Categories</h2>
+
+  <owl-carousel-o [options]="customOptions">
+    @for (category of allCategoriesResponse; track category) {
+      <ng-template carouselSlide>
+        <img [src]="category.image" height="200" />
+        <p class="text-center">{{ category.slug | uppercase }}</p>
+      </ng-template>
+    }
+  </owl-carousel-o>
+</section>
