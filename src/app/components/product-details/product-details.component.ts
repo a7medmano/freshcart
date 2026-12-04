@@ -1,11 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ProductService } from 'src/app/services/product.service';
 import { Product } from 'src/app/interfaces/product';
 import { CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
-import { CartService } from 'src/app/services/cart.service';
-import { ToastrService } from 'ngx-toastr';
+import { CartStore } from 'src/app/stores/cart.store';
 
 @Component({
     selector: 'product-details',
@@ -15,7 +14,9 @@ import { ToastrService } from 'ngx-toastr';
     styleUrls: ['./product-details.component.scss']
 })
 export class ProductDetailsComponent implements OnInit {
-  constructor(private _ActivatedRoute:ActivatedRoute , private _ProductService:ProductService , private _CartService:CartService ,private _ToastrService:ToastrService){}
+  constructor(private _ActivatedRoute:ActivatedRoute , private _ProductService:ProductService){}
+
+  readonly cart = inject(CartStore)
 
   productDetails:Product={} as Product
 
@@ -55,15 +56,6 @@ export class ProductDetailsComponent implements OnInit {
       }
     },
     nav: true
-  }
-
-  addToCart(id:string):void{
-    this._CartService.addToCart(id).subscribe({
-      next:(response)=>{
-        this._ToastrService.success(response.message)
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)
-      }
-    })
   }
 
 }

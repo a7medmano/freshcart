@@ -1,7 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { egyptianPhone, notBlank } from 'src/app/validators/validators';
 import { CartService } from 'src/app/services/cart.service';
 
 @Component({
@@ -12,7 +13,7 @@ import { CartService } from 'src/app/services/cart.service';
     styleUrls: ['./check-out.component.scss']
 })
 export class CheckOutComponent implements OnInit{
-  constructor(private _ActivatedRoute:ActivatedRoute , private _FormBuilder:FormBuilder , private _CartService:CartService){}
+  constructor(private _ActivatedRoute:ActivatedRoute , private _FormBuilder:NonNullableFormBuilder , private _CartService:CartService){}
 
   cartID:any = ""
 
@@ -24,15 +25,20 @@ export class CheckOutComponent implements OnInit{
     })
   }
 
-  checkOutForm:FormGroup = this._FormBuilder.group({
-    details:[''],
-    phone:[''],
-    city:[''],
+  checkOutForm = this._FormBuilder.group({
+    details:['',[Validators.required,Validators.minLength(5),notBlank()]],
+    phone:['',[Validators.required,egyptianPhone()]],
+    city:['',[Validators.required,Validators.minLength(2),notBlank()]],
   })
 
+  isSubmitting = false
+
   getUserData():void{
-    let userData = this.checkOutForm.value
+    if (this.checkOutForm.invalid || this.isSubmitting) { this.checkOutForm.markAllAsTouched(); return }
+    this.isSubmitting = true
+    let userData = this.checkOutForm.getRawValue()
     this._CartService.checkOut(this.cartID , userData ).subscribe({
+      error:()=>{ this.isSubmitting = false },
       next:(response)=>{
         if (response.status == "success") {
           window.open(response.session.url,"_self")

@@ -1,0 +1,4 @@
+/* Tailwind v4: theme tokens + utilities only, all prefixed `tw:`. No preflight, so Bootstrap keeps owning base styles.
+   Utilities are left unlayered so they win over Bootstrap's unlayered rules where both set the same property. */
+@import "tailwindcss/theme.css" prefix(tw);
+@import "tailwindcss/utilities.css" prefix(tw);

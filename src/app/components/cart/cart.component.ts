@@ -1,54 +1,18 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-
-import { AuthService } from 'src/app/services/auth.service';
-import { CartService } from 'src/app/services/cart.service';
-import { cartData } from 'src/app/interfaces/cart';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CartStore } from 'src/app/stores/cart.store';
 
 @Component({
-    selector: 'cart',
-    imports: [RouterLink],
-    templateUrl: './cart.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./cart.component.scss']
+  selector: 'cart',
+  imports: [RouterLink],
+  templateUrl: './cart.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./cart.component.scss'],
 })
 export class CartComponent implements OnInit {
-  constructor(
-    private _AuthService: AuthService,
-    private _CartService: CartService
-  ) {}
-
-  cartItems: cartData = { totalCartPrice: 0, products: [] } as cartData;
-  cartID:string = ""
+  readonly cart = inject(CartStore);
 
   ngOnInit(): void {
-    this._AuthService.saveTokenGlobal();
-
-    this._CartService.getUserCart().subscribe({
-      next: (response) => {
-        this.cartItems = response.data;
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)
-        this.cartID = response.data._id
-        
-      },
-    });
+    this.cart.load();
   }
-
-  RemoveItem(id: string): void {
-    this._CartService.RemoveItem(id).subscribe({
-      next: (response) => {
-        this.cartItems = response.data;
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)
-      },
-    });
-  }
-
-  updateQuantity(id: string, quantity: number): void {
-    this._CartService.updateCount(id, quantity).subscribe({
-      next: (response) => {
-        this.cartItems = response.data
-      },
-    });
-  }
-
 }

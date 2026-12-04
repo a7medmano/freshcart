@@ -1,89 +1,73 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ProductService } from 'src/app/services/product.service';
-import { Product } from 'src/app/interfaces/product';
-import { SliceTextPipe } from 'src/app/pipes/slice-text.pipe';
-import { RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { SearchPipe } from 'src/app/pipes/search.pipe';
-import { CartService } from 'src/app/services/cart.service';
-import { ToastrService } from 'ngx-toastr';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { WishlishService } from 'src/app/services/wishlish.service';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { CatalogueStore, SortKey } from 'src/app/stores/catalogue.store';
+import { CartStore } from 'src/app/stores/cart.store';
+import { WishlistStore } from 'src/app/stores/wishlist.store';
+import { ProductCardComponent } from '../product-card/product-card.component';
 
 @Component({
-    selector: 'products',
-    imports: [CommonModule, SliceTextPipe, RouterLink, FormsModule, SearchPipe, NgxPaginationModule],
-    templateUrl: './products.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./products.component.scss']
+  selector: 'products',
+  imports: [ReactiveFormsModule, NgxPaginationModule, ProductCardComponent],
+  templateUrl: './products.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit {
-  constructor(private _ProductService: ProductService , private _CartService:CartService , private _ToastrService:ToastrService , private _WishlishService:WishlishService) {}
+  readonly catalogue = inject(CatalogueStore);
+  private readonly wishlist = inject(WishlistStore);
+  private readonly destroyRef = inject(DestroyRef);
 
-  searchTerm:string=""
+  readonly pageSize = 40;
+  readonly currentPage = signal(1);
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly sortOptions: { value: SortKey; label: string }[] = [
+    { value: 'relevance', label: 'Default order' },
+    { value: 'price-asc', label: 'Price: low to high' },
+    { value: 'price-desc', label: 'Price: high to low' },
+    { value: 'rating', label: 'Best rated' },
+  ];
 
-  myWishListItems:string[]=[]
-
-  allProductResponse: Product[] = [];
-  pageSize:number=0
-  currentPage:number=0
-  totalItems:number=0
+  constructor() {
+    // back to page 1 whenever the filtered list changes
+    effect(() => {
+      this.catalogue.filtered();
+      this.currentPage.set(1);
+    });
+  }
 
   ngOnInit(): void {
-    this._ProductService.getAllProductsAllPages().subscribe({
-      next: (products) => {
-        this.allProductResponse = products;
-        this.pageSize = 40
-        this.currentPage = 1
-        this.totalItems = products.length
-      },
-      error: (err) => {
-        this._ToastrService.error('Something went wrong. Please try again.');
-      },
-    });
+    this.catalogue.clearFilters();
+    this.catalogue.load();
+    this.wishlist.load();
 
-    this._WishlishService.getUserWishList().subscribe({
-      next:(response)=>{        
-        this.myWishListItems = response.data.map( (items:any)=>items._id ) // keep the wishlist as a list of ids
-    }})
+    // debounced search: one filter pass per pause in typing, not per keystroke
+    this.searchControl.valueChanges
+      .pipe(
+        map((value) => value.trim()),
+        debounceTime(250),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((term) => this.catalogue.setQuery(term));
   }
 
-  addToCart(id:string):void{
-    this._CartService.addToCart(id).subscribe({
-      next:(response)=>{
-        this._ToastrService.success(response.message)
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)
-      }
-    })
+  onCategory(event: Event): void {
+    this.catalogue.setCategory((event.target as HTMLSelectElement).value);
   }
 
-  pageChanged(event:any):void{
-    this.currentPage = event
+  onSort(event: Event): void {
+    this.catalogue.setSort((event.target as HTMLSelectElement).value as SortKey);
   }
 
-  addToWishList(id:string):void{
-    this._WishlishService.addToWishList(id).subscribe({
-      next:(response)=>{
-        this._WishlishService.wishListCount.next(response.data.length)
-        this.myWishListItems = response.data
-        this._ToastrService.success(response.message)        
-      },error:(err)=>{
-        this._ToastrService.error('Something went wrong. Please try again.'); 
-      }
-    })
-
-    
+  clear(): void {
+    this.searchControl.setValue('', { emitEvent: false });
+    this.catalogue.clearFilters();
   }
 
-  removeFromWishList(id:string):void{
-    this._WishlishService.removeFromWishList(id).subscribe({
-      next:(response)=>{
-        this.myWishListItems = response.data
-        this._WishlishService.wishListCount.next(response.data.length)
-      },error:(err)=>{this._ToastrService.error('Something went wrong. Please try again.');
-      }
-    })    
+  pageChanged(page: number): void {
+    this.currentPage.set(page);
   }
-
 }

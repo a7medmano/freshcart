@@ -1,10 +1,10 @@
-@if (cartItems.products.length > 0) {
+@if (cart.items().length > 0) {
   <section class="p-5">
     <h2>Your Shop Cart</h2>
-    <h3 class="text-main-color h4">
-      Total price : {{ cartItems.totalCartPrice }}
+    <h3 class="text-main-color h4" data-testid="cart-total">
+      Total price : {{ cart.totalPrice() }}
     </h3>
-    @for (item of cartItems.products; track item) {
+    @for (item of cart.items(); track item.product._id) {
       <div
         class="row bg-light border-bottom align-items-center"
         >
@@ -21,7 +21,7 @@
               <span
                 class="text-danger"
                 role="button"
-                (click)="RemoveItem(item.product._id)"
+                (click)="cart.remove(item.product._id)"
                 >
                 <i class="fas fa-trash-can"></i> remove
               </span>
@@ -30,7 +30,7 @@
               <!-- increase button -->
               <button
                 class="btn border"
-                (click)="updateQuantity(item.product._id, item.count + 1)"
+                (click)="cart.setQuantity({ id: item.product._id, quantity: item.count + 1 })"
                 >
                 <i class="fas fa fa-plus fs-4 text-main-color"></i>
               </button>
@@ -40,7 +40,7 @@
                 id="minisBtn"
                 class="btn border"
                 [disabled]="item.count == 1"
-                (click)="updateQuantity(item.product._id, item.count - 1)"
+                (click)="cart.setQuantity({ id: item.product._id, quantity: item.count - 1 })"
                 >
                 <i class="fa-solid fa-minus fs-4 text-danger"></i>
               </button>
@@ -49,7 +49,7 @@
         </div>
       </div>
     }
-    <button class="btn-main mt-4" [routerLink]="['/checkOut', cartID]">
+    <button class="btn-main mt-4" [routerLink]="['/checkOut', cart.cartId()]">
       Online Payment <img src="./assets/images/visa-1.svg" alt="visa" />
     </button>
   </section>

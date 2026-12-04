@@ -1,7 +1,8 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
-import { FormBuilder, FormGroup, Validators ,ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, Validators ,ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { egyptianPhone, matchesSibling, notBlank } from 'src/app/validators/validators';
 import { AuthService } from 'src/app/services/auth.service';
 
 @Component({
@@ -12,28 +13,21 @@ import { AuthService } from 'src/app/services/auth.service';
     styleUrls: ['./register.component.scss']
 })
 export class RegisterComponent {
-  constructor(private _FormBuilder:FormBuilder , private _Router:Router , private _AuthService:AuthService){}
+  constructor(private _FormBuilder:NonNullableFormBuilder , private _Router:Router , private _AuthService:AuthService){}
 
   isLoading:boolean = false
   serverErrorResponse:string=""
 
-  registerForm:FormGroup = this._FormBuilder.group({
-    name:["",[Validators.required,Validators.minLength(3),Validators.maxLength(20)]],
+  registerForm = this._FormBuilder.group({
+    name:["",[Validators.required,Validators.minLength(3),Validators.maxLength(20),notBlank()]],
     email:["",[Validators.required,Validators.email]],
     password:["",[Validators.required,Validators.pattern(/^[A-Z][a-z0-9]{6,}$/)]],
-    rePassword:["",[]],
-    phone:["",[Validators.required,Validators.pattern(/^01[0125][0-9]{8}$/)]]
-  },{validators:[this.confirmPassword]})
+    rePassword:["",[matchesSibling('password')]],
+    phone:["",[Validators.required,egyptianPhone()]]
+  })
 
-  // rePassword Custom Validation
-  confirmPassword(form:FormGroup):void{
-    let password = form.get('password')
-    let rePassword = form.get('rePassword')
-    if (password?.value != rePassword?.value) {
-      rePassword?.setErrors({notmatch:true})
-    }
-  }
-  
+  private readonly syncRePassword = this.registerForm.controls.password.valueChanges.subscribe(() => this.registerForm.controls.rePassword.updateValueAndValidity())
+
   sendRegisterData():void{
     if (this.registerForm.valid) {
       this.isLoading=true
@@ -46,7 +40,7 @@ export class RegisterComponent {
         }
         ,error:(err)=>{
           this.isLoading=false
-          this.serverErrorResponse=err.error.message
+          this.serverErrorResponse=err?.error?.message ?? 'Could not register. Please try again.'
         }
       })
     }

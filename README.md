@@ -8,31 +8,30 @@ Live: https://freshcart-ahmed.vercel.app/
 
 ## Stack
 
-- Angular 22.3, standalone components, lazy-loaded routes, no NgModules
+- Angular 22.3, standalone components, signals, lazy-loaded routes, no NgModules. Application builder (`@angular/build:application`).
 - TypeScript 6.0, RxJS 7.8
-- Bootstrap 5.3 and Font Awesome for layout and icons
+- **State: NgRx Signal Store** (`@ngrx/signals`): `CartStore`, `WishlistStore` and `CatalogueStore` in `src/app/stores/`
+- **Tailwind CSS 4**: utilities only, all prefixed `tw:` and loaded without Tailwind's preflight, so Bootstrap keeps the base styles and the existing design is unchanged. Used for the new toolbar and the offline banner.
+- **PWA**: `@angular/service-worker`, web manifest, 192/512 icons, offline app shell and cached catalogue
+- Bootstrap 5.3 and Font Awesome for the existing layout and icons
 - ngx-pagination, ngx-owl-carousel-o, ngx-spinner, ngx-toastr
-- No state library: services over `HttpClient`, with a `BehaviorSubject` each for the cart and wishlist counts
+- Tests: Jasmine + Karma (unit), Playwright (end to end)
 
-## Install and run
+## Architecture
 
-```bash
-npm install --legacy-peer-deps
-npm start          # dev server on http://localhost:4200
-npm run build      # production build
-```
-
-Node 22.22+ (or 24.15+), npm 10+. `baseHref` is `./`, so the build also works from a sub-folder.
-
-`--legacy-peer-deps` is needed because `ngx-toastr` 20 still declares an Angular 21 peer dependency and has no Angular 22 release yet; a plain `npm install` stops on that peer conflict.
+- **Signal Store.** One store per concern, read by every page. The header badges, the cart page and every "Add to cart" button share `CartStore`, so there is no manual count syncing any more. Store methods are `rxMethod`s: the cart uses `concatMap` (rapid clicks all go through, in order), loading uses `switchMap` (a newer request cancels an older one).
+- **Advanced RxJS.** Search is debounced (`debounceTime(250)`, `distinctUntilChanged`) into the store; the catalogue is loaded once with `forkJoin` over every API page; `takeUntilDestroyed` cleans up subscriptions; errors are handled per stream with `catchError` so one failed request never kills a store.
+- **HTTP interceptors** (functional, `src/app/interceptor/`): `auth` adds the `token` header, `loading` drives the spinner, `error` signs you out on an expired token (401 on a signed-in request), `retry` retries failed GETs twice with exponential backoff (300 ms, 600 ms) on network errors and 5xx.
+- **Reactive forms.** Typed forms (`NonNullableFormBuilder`) with shared validators in `src/app/validators/`: Egyptian phone number, password confirmation that follows the password field, whitespace-only rejection. Login submits once (it used to fire twice). Checkout is now validated before it sends anything.
+- **Product card** is one shared component used on Home, Products and the Wish list.
 
 ## What it does
 
 - `/login`, `/register`, `/resetPassword`: sign in, sign up, and a three-step reset (request a code, verify it, set a new password).
 - Everything else sits behind `authGuard`: `/home`, `/products`, `/categories`, `/brands`, `/details/:id`, `/cart`, `/wishList`, `/checkOut/:cartID`, `/allorders`. Without a saved token you are sent to `/login`.
-- `my-http.interceptor.ts` adds the saved token as a `token` header on every outgoing request. `loading.interceptor.ts` shows and hides a global spinner around each request.
-- Two pipes: `search` filters products by title, `sliceText` cuts text down to a word count.
-- Search covers the whole catalogue, not just the page you are on: `ProductService.getAllProductsAllPages()` loads every page once (the API returns 56 products over 2 pages), search runs over that full list, and pagination is done in the browser over the filtered result.
+- Interceptors: see Architecture above.
+- Products page: debounced search, category filter, sort (default, price up/down, best rated) and a result count, all over the full catalogue. The `search` and `sliceText` pipes are still in the repo.
+- Search covers the whole catalogue, not just the page you are on: `ProductService.getAllProductsAllPages()` loads every page once (the API returns 56 products over 2 pages), `CatalogueStore` filters that full list, and pagination is done in the browser over the filtered result.
 
 ## What is real vs demo
 
@@ -47,15 +46,14 @@ The images in `src/assets/images` are static design assets bundled with the app 
 ## Tests
 
 ```bash
-npm test
+npm test                 # unit: Jasmine + Karma, headless Chrome
+npm run e2e              # builds, then Playwright against the production build
 ```
 
-16 Jasmine/Karma specs, headless Chrome, all passing:
+Set `CHROME_BIN` if Chrome is not found. The e2e run serves `dist/fresh-cart` on port 4300 (`e2e/serve.mjs`) and mocks the REST API in memory (`e2e/mock-api.ts`), so it is deterministic and never touches the live API or a real account.
 
-- `guards/auth.guard.spec.ts`: lets a route through when a token is stored, blocks it and redirects to `/login` when it is not, and blocks again after the token is removed.
-- `interceptor/my-http.interceptor.spec.ts`: sends the stored token as a `token` header, sends no header when nothing is stored, leaves other headers alone, and does not change the method or body.
-- `interceptor/loading.interceptor.spec.ts`: shows the spinner while a request is open and hides it on success, on error, and once per request when two run in parallel.
-- `services/product.service.spec.ts`: `getAllProductsAllPages()` returns a single page unchanged and fetches and concatenates every page in order.
-- `pipes/search.pipe.spec.ts`: search is case-insensitive, spans the whole list rather than one page, and returns nothing when there is no match.
+**36 unit specs** (all passing): auth guard; the four interceptors (token header, spinner, 401 sign-out, retry with backoff, no retry on 404 or POST); `ProductService` paging; the `search` pipe; the validators; and the three stores (cart, wishlist, catalogue).
 
-The Angular CLI placeholder component specs were removed; they only asserted that a component could be created.
+**15 Playwright tests** (all passing): login error and route protection, register validation, search across both API pages, category filter plus sort, add to cart with header badge, quantity and remove, wish list toggle, checkout validation and the Stripe session request with the live return URL, log out, manifest and icons, service worker script, offline banner, retry of a failing request, deep links on refresh (including `/checkOut/:id`), and a real service worker registration that reloads the app shell while offline.
+
+Not covered: the real Stripe page and the real API's behaviour (mocked in e2e), and installing the PWA on a phone.

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -9,8 +9,6 @@ export class CartService {
   constructor(private _HttpClient: HttpClient) {}
 
   baseURL: string = 'https://ecommerce.routemisr.com';
-
-  numberOfCartItems: BehaviorSubject<number> = new BehaviorSubject(0);
 
   addToCart(currentID: string): Observable<any> {
     return this._HttpClient.post(

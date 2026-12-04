@@ -1,15 +1,27 @@
-import { ApplicationConfig } from '@angular/core';
-import { provideRouter} from '@angular/router';
-import { routes } from './app.routes';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { ApplicationConfig, isDevMode } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideServiceWorker } from '@angular/service-worker';
 import { provideToastr } from 'ngx-toastr';
-import { MyHttpInterceptor } from './interceptor/my-http.interceptor';
-import { LoadingInterceptor } from './interceptor/loading.interceptor';
+import { routes } from './app.routes';
+import { authInterceptor } from './interceptor/auth.interceptor';
+import { loadingInterceptor } from './interceptor/loading.interceptor';
+import { errorInterceptor } from './interceptor/error.interceptor';
+import { retryInterceptor } from './interceptor/retry.interceptor';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), provideHttpClient(withXhr(), withInterceptorsFromDi()),provideAnimations() , provideToastr(),
-  {provide:HTTP_INTERCEPTORS,useClass:MyHttpInterceptor,multi:true},
-  {provide:HTTP_INTERCEPTORS,useClass:LoadingInterceptor,multi:true},
+  providers: [
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([authInterceptor, loadingInterceptor, errorInterceptor, retryInterceptor])
+    ),
+    provideAnimations(),
+    provideToastr(),
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

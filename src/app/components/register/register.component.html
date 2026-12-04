@@ -14,7 +14,7 @@
     @if (
       registerForm.get('name')?.errors &&
       (registerForm.get('name')?.touched ||
-      registerForm.get('name')?.value.length > 0)
+      registerForm.controls.name.value.length > 0)
       ) {
       <div
         class="text-danger"
@@ -22,6 +22,11 @@
         @if (registerForm.get('name')?.getError('required')) {
           <p>
             -Name is Required
+          </p>
+        }
+        @if (registerForm.get('name')?.getError('blank')) {
+          <p>
+            -Name can not be only spaces
           </p>
         }
         @if (registerForm.get('name')?.getError('minlength')) {
@@ -52,7 +57,7 @@
     @if (
       registerForm.get('email')?.errors &&
       (registerForm.get('email')?.touched ||
-      registerForm.get('email')?.value.length > 0)
+      registerForm.controls.email.value.length > 0)
       ) {
       <div
         class="text-danger"
@@ -85,7 +90,7 @@
     @if (
       registerForm.get('password')?.errors &&
       (registerForm.get('password')?.touched ||
-      registerForm.get('password')?.value.length > 0)
+      registerForm.controls.password.value.length > 0)
       ) {
       <div
         class="text-danger"
@@ -119,7 +124,7 @@
     @if (
       registerForm.get('rePassword')?.errors &&
       (registerForm.get('rePassword')?.touched ||
-      registerForm.get('rePassword')?.value.length > 0)
+      registerForm.controls.rePassword.value.length > 0)
       ) {
       <div
         class="text-danger"
@@ -142,7 +147,7 @@
     @if (
       registerForm.get('phone')?.errors &&
       (registerForm.get('phone')?.touched ||
-      registerForm.get('phone')?.value.length > 0)
+      registerForm.controls.phone.value.length > 0)
       ) {
       <div
         class="text-danger"
@@ -152,7 +157,7 @@
             -Phone is Required
           </p>
         }
-        @if (registerForm.get('phone')?.getError('pattern')) {
+        @if (registerForm.get('phone')?.getError('egPhone')) {
           <p>
             - Only Valid Egyptian Number
           </p>

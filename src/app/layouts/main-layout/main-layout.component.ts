@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, Renderer2, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, inject, HostListener, OnInit, Renderer2, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   Router,
@@ -6,8 +6,9 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { CartService } from 'src/app/services/cart.service';
-import { WishlishService } from 'src/app/services/wishlish.service';
+import { CartStore } from 'src/app/stores/cart.store';
+import { WishlistStore } from 'src/app/stores/wishlist.store';
+import { NetworkService } from 'src/app/services/network.service';
 
 @Component({
     selector: 'main-layout',
@@ -17,42 +18,22 @@ import { WishlishService } from 'src/app/services/wishlish.service';
     styleUrls: ['./main-layout.component.scss']
 })
 export class MainLayoutComponent implements OnInit {
-  constructor(private _Router: Router, private _CartService: CartService , private _Renderer2:Renderer2 , private _WishlishService:WishlishService) {}
+  constructor(private _Router: Router, private _Renderer2:Renderer2) {}
 
-  myCart: number = 0;
-
-  wishListCount:number = 0;
+  readonly cart = inject(CartStore);
+  readonly wishlist = inject(WishlistStore);
+  readonly network = inject(NetworkService);
 
   ngOnInit(): void {
-    this._CartService.numberOfCartItems.subscribe({
-      next: (data) => {
-        this.myCart = data;
-      },
-    });
-
-    this._WishlishService.wishListCount.subscribe({
-      next:(data)=>{
-        this.wishListCount = data
-      }
-    })
-
-    // load cart state on refresh
-    this._CartService.getUserCart().subscribe({
-      next: (response) => {
-        this._CartService.numberOfCartItems.next(response.numOfCartItems);
-      },
-    });
-
-    this._WishlishService.getUserWishList().subscribe({
-      next:(response)=>{
-        this._WishlishService.wishListCount.next(response.count)
-      }
-    })
-
+    // load cart and wishlist state on refresh
+    this.cart.load();
+    this.wishlist.load();
   }
 
   logOut(): void {
     localStorage.removeItem('token');
+    this.cart.reset();
+    this.wishlist.reset();
     this._Router.navigate(['/login']);
   }
 

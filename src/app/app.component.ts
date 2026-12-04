@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { RouterOutlet } from '@angular/router';
 import { NgxSpinnerModule } from 'ngx-spinner';
+import { AppUpdateService } from './services/app-update.service';
 import { FooterComponent } from './components/footer/footer.component';
 
 @Component({
@@ -13,4 +14,8 @@ import { FooterComponent } from './components/footer/footer.component';
 })
 export class AppComponent {
   title = 'FreshCart';
+
+  constructor() {
+    inject(AppUpdateService).watch();
+  }
 }

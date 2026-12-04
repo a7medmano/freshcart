@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -13,17 +13,18 @@ import { AuthService } from 'src/app/services/auth.service';
 })
 export class LoginComponent {
   
-  constructor(private _FormBuilder:FormBuilder , private _Router:Router , private _AuthService:AuthService){}
+  constructor(private _FormBuilder:NonNullableFormBuilder , private _Router:Router , private _AuthService:AuthService){}
 
   isLoading:boolean = false
   serverErrorResponse:string=""
 
-  loginForm:FormGroup = this._FormBuilder.group({
+  loginForm = this._FormBuilder.group({
     email:["",[Validators.required,Validators.email]],
     password:["",[Validators.required,]],
   })
 
   login():void{
+    if (this.loginForm.invalid || this.isLoading) { this.loginForm.markAllAsTouched(); return }
     this.isLoading=true
     let userData = this.loginForm.value
     this._AuthService.login(userData).subscribe({
@@ -37,7 +38,7 @@ export class LoginComponent {
       }
       ,error:(err)=>{
         this.isLoading=false
-        this.serverErrorResponse = err.error.message
+        this.serverErrorResponse = err?.error?.message ?? 'Could not sign in. Please try again.'
       }
     })
   }

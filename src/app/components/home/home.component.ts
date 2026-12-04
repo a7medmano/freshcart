@@ -1,89 +1,38 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, Renderer2, ChangeDetectionStrategy } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Product } from 'src/app/interfaces/product';
-import { SearchPipe } from 'src/app/pipes/search.pipe';
-import { SliceTextPipe } from 'src/app/pipes/slice-text.pipe';
-import { ProductService } from 'src/app/services/product.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { CatalogueStore } from 'src/app/stores/catalogue.store';
+import { WishlistStore } from 'src/app/stores/wishlist.store';
 import { CategorySliderComponent } from './category-slider/category-slider.component';
 import { MainSliderComponent } from './main-slider/main-slider.component';
-import { CartService } from 'src/app/services/cart.service';
-import { ToastrService } from 'ngx-toastr';
-import { WishlishService } from 'src/app/services/wishlish.service';
+import { ProductCardComponent } from '../product-card/product-card.component';
 
 @Component({
-    selector: 'home',
-    imports: [
-        CommonModule,
-        MainSliderComponent,
-        CategorySliderComponent,
-        SliceTextPipe,
-        RouterLink,
-        FormsModule,
-        SearchPipe,
-    ],
-    templateUrl: './home.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./home.component.scss']
+  selector: 'home',
+  imports: [MainSliderComponent, CategorySliderComponent, ReactiveFormsModule, ProductCardComponent],
+  templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent implements OnInit {
-  constructor(private _ProductService: ProductService , private _CartService:CartService,private _ToastrService:ToastrService , private _Renderer2:Renderer2 , private _WishlishService:WishlishService) {}
+  readonly catalogue = inject(CatalogueStore);
+  private readonly wishlist = inject(WishlistStore);
+  private readonly destroyRef = inject(DestroyRef);
 
-  searchTerm:string=""
-
-  allProductResponse: Product[] = [];
-
-  myWishListItems:string[]=[]
+  readonly searchControl = new FormControl('', { nonNullable: true });
 
   ngOnInit(): void {
-    this._ProductService.getAllProductsAllPages().subscribe({
-      next: (products) => {
-        this.allProductResponse = products;
-      },
-      error: (err) => {
-        this._ToastrService.error('Something went wrong. Please try again.');
-      },
-    });
-
-    this._WishlishService.getUserWishList().subscribe({
-      next:(response)=>{        
-        this.myWishListItems = response.data.map( (items:any)=>items._id ) // keep the wishlist as a list of ids
-    }})
+    this.catalogue.clearFilters();
+    this.catalogue.load();
+    this.wishlist.load();
+    this.searchControl.valueChanges
+      .pipe(
+        map((value) => value.trim()),
+        debounceTime(250),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((term) => this.catalogue.setQuery(term));
   }
-
-  addToCart(id:string):void{
-    this._CartService.addToCart(id).subscribe({
-      next:(response)=>{
-        this._ToastrService.success(response.message)
-        this._CartService.numberOfCartItems.next(response.numOfCartItems)// keep the header count in sync
-        
-      }
-    })
-  }
-
-  addToWishList(id:string):void{
-    this._WishlishService.addToWishList(id).subscribe({
-      next:(response)=>{
-        this._WishlishService.wishListCount.next(response.data.length)
-        this.myWishListItems = response.data
-        this._ToastrService.success(response.message)        
-      },error:(err)=>{
-        this._ToastrService.error('Something went wrong. Please try again.'); 
-      }
-    })
-
-    
-  }
-
-  removeFromWishList(id:string):void{
-    this._WishlishService.removeFromWishList(id).subscribe({
-      next:(response)=>{
-        this.myWishListItems = response.data
-        this._WishlishService.wishListCount.next(response.data.length)
-      },error:(err)=>{this._ToastrService.error('Something went wrong. Please try again.');
-      }
-    })    
-  }
-
 }

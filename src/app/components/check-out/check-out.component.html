@@ -9,6 +9,13 @@
         id="details"
         class="form-control"
       />
+    @if (checkOutForm.controls.details.touched && checkOutForm.controls.details.errors) {
+      <div class="text-danger small" role="alert" data-testid="details-error">
+        @if (checkOutForm.controls.details.hasError('required')) { <p class="m-0">Address is required</p> }
+        @if (checkOutForm.controls.details.hasError('minlength')) { <p class="m-0">Address is too short</p> }
+        @if (checkOutForm.controls.details.hasError('blank')) { <p class="m-0">Address can not be only spaces</p> }
+      </div>
+    }
     </div>
 
     <div class="my-4">
@@ -19,6 +26,12 @@
         id="phone"
         class="form-control"
       />
+    @if (checkOutForm.controls.phone.touched && checkOutForm.controls.phone.errors) {
+      <div class="text-danger small" role="alert" data-testid="phone-error">
+        @if (checkOutForm.controls.phone.hasError('required')) { <p class="m-0">Phone is required</p> }
+        @if (checkOutForm.controls.phone.hasError('egPhone')) { <p class="m-0">Only a valid Egyptian number, like 01012345678</p> }
+      </div>
+    }
     </div>
 
     <div>
@@ -29,7 +42,14 @@
         id="city"
         class="form-control"
       />
+    @if (checkOutForm.controls.city.touched && checkOutForm.controls.city.errors) {
+      <div class="text-danger small" role="alert" data-testid="city-error">
+        @if (checkOutForm.controls.city.hasError('required')) { <p class="m-0">City is required</p> }
+        @if (checkOutForm.controls.city.hasError('minlength')) { <p class="m-0">City is too short</p> }
+        @if (checkOutForm.controls.city.hasError('blank')) { <p class="m-0">City can not be only spaces</p> }
+      </div>
+    }
     </div>
-    <button class="btn-main mt-4">Check Out</button>
+    <button class="btn-main mt-4" type="submit" [disabled]="checkOutForm.invalid || isSubmitting">Check Out</button>
   </form>
 </section>

@@ -71,8 +71,9 @@
           >
             <i class="fa-solid fa-heart text-main-color fs-3"></i>
             <span
+              data-testid="wishlist-count"
               class="bg-danger position-absolute end-0 top-0 font-sm rounded-2 px-1 text-white fw-bold"
-              >{{ wishListCount }}</span
+              >{{ wishlist.count() }}</span
             >
           </a>
           <a
@@ -82,8 +83,9 @@
           >
             <i class="fa-solid fa-cart-shopping text-main-color fs-3"></i>
             <span
+              data-testid="cart-count"
               class="bg-danger position-absolute end-0 top-0 font-sm rounded-2 px-1 text-white fw-bold"
-              >{{ myCart }}</span
+              >{{ cart.count() }}</span
             >
           </a>
         </li>
@@ -94,6 +96,15 @@
     </div>
   </div>
 </nav>
+@if (!network.online()) {
+  <div
+    role="status"
+    data-testid="offline-banner"
+    class="tw:fixed tw:bottom-0 tw:inset-x-0 tw:z-50 tw:bg-amber-500 tw:text-black tw:text-center tw:py-2 tw:text-sm tw:font-medium"
+  >
+    You are offline. Showing saved content; changes will not go through until you reconnect.
+  </div>
+}
 <!-- home,cart,products,categories,brands -->
 <div class="container py-5 my-5">
   <router-outlet></router-outlet>
