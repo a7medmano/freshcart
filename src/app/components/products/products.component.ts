@@ -4,7 +4,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { CatalogueStore, SortKey } from 'src/app/stores/catalogue.store';
-import { CartStore } from 'src/app/stores/cart.store';
 import { WishlistStore } from 'src/app/stores/wishlist.store';
 import { ProductCardComponent } from '../product-card/product-card.component';
 
