@@ -6,12 +6,14 @@ import { filter } from 'rxjs';
 /** When a new build is downloaded by the service worker, offer a reload. */
 @Injectable({ providedIn: 'root' })
 export class AppUpdateService {
-  private readonly sw = inject(SwUpdate);
+  // Optional: the app ships without a service worker, so SwUpdate has no provider.
+  private readonly sw = inject(SwUpdate, { optional: true });
   private readonly toastr = inject(ToastrService);
 
   watch(): void {
-    if (!this.sw.isEnabled) return;
-    this.sw.versionUpdates
+    const sw = this.sw;
+    if (!sw || !sw.isEnabled) return;
+    sw.versionUpdates
       .pipe(filter((e): e is VersionReadyEvent => e.type === 'VERSION_READY'))
       .subscribe(() => {
         this.toastr
