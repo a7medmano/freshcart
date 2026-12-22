@@ -23,6 +23,7 @@ children:[
   {path:"login",loadComponent:()=>import("./components/login/login.component").then((m)=>m.LoginComponent)},
   {path:"register",loadComponent:()=>import("./components/register/register.component").then((m)=>m.RegisterComponent)},
   {path:"resetPassword",loadComponent:()=>import("./components/forgot-password/forgot-password.component").then((m)=>m.ForgotPasswordComponent)},
+  {path:"verify",loadComponent:()=>import("./components/verify-otp/verify-otp.component").then((m)=>m.VerifyOtpComponent),title:"Verify Your Email"},
 ]},
 // not found
 {path:"**",loadComponent:()=>import("./components/not-found/not-found.component").then((m)=>m.NotFoundComponent),title:"Not Found 404"}

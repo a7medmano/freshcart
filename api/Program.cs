@@ -1,0 +1,130 @@
+using System.Text;
+using FreshCart.Api.Data;
+using FreshCart.Api.Endpoints;
+using FreshCart.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Render (and most container hosts) inject the port to listen on.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
+// Storage: DATABASE_URL (Postgres) in production, SQLite for local runs.
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (!string.IsNullOrWhiteSpace(databaseUrl))
+        options.UseNpgsql(ConnectionStrings.FromDatabaseUrl(databaseUrl));
+    else
+        options.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=freshcart.db");
+});
+
+var jwtOptions = JwtOptions.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(jwtOptions);
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<PasswordHasher>();
+builder.Services.AddSingleton<OtpService>();
+builder.Services.AddSingleton<IEmailSender, EmailSender>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(2)
+        };
+        // The Angular client sends the JWT in a `token` header; Swagger and curl can use Bearer.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var header = context.Request.Headers["token"].FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(header)) context.Token = header;
+                return Task.CompletedTask;
+            }
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "FreshCart API",
+        Version = "v1",
+        Description = "Products, cart, orders, wish list and JWT auth for the FreshCart Angular client."
+    });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "token",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste the JWT returned by /api/v1/auth/signin."
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+var app = builder.Build();
+
+app.UseCors();
+app.UseStaticFiles();
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "FreshCart API v1");
+    options.RoutePrefix = "swagger";
+});
+app.UseAuthentication();
+app.UseAuthorization();
+
+await DbSeeder.InitialiseAsync(app.Services, app.Logger);
+
+app.MapGet("/", () => Results.Redirect("/swagger"));
+app.MapGet("/api/health", async (AppDbContext db) =>
+{
+    var products = await db.Products.CountAsync();
+    return Results.Ok(new
+    {
+        status = "ok",
+        products,
+        storage = string.IsNullOrWhiteSpace(databaseUrl) ? "sqlite" : "postgres",
+        timeUtc = DateTime.UtcNow
+    });
+}).WithTags("Health").WithSummary("Liveness plus the product count and the storage provider in use");
+
+app.MapAuthEndpoints();
+app.MapProductEndpoints();
+app.MapCartEndpoints();
+app.MapOrderEndpoints();
+app.MapWishlistEndpoints();
+
+app.Run();

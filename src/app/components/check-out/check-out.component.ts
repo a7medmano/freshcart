@@ -1,9 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr';
 import { egyptianPhone, notBlank } from 'src/app/validators/validators';
 import { CartService } from 'src/app/services/cart.service';
+import { CartStore } from 'src/app/stores/cart.store';
 
 @Component({
     selector: 'check-out',
@@ -14,6 +16,10 @@ import { CartService } from 'src/app/services/cart.service';
 })
 export class CheckOutComponent implements OnInit{
   constructor(private _ActivatedRoute:ActivatedRoute , private _FormBuilder:NonNullableFormBuilder , private _CartService:CartService){}
+
+  private _Router = inject(Router)
+  private _ToastrService = inject(ToastrService)
+  readonly cart = inject(CartStore)
 
   cartID:any = ""
 
@@ -33,19 +39,24 @@ export class CheckOutComponent implements OnInit{
 
   isSubmitting = false
 
+  /** The API stores the order and empties the cart, so this is a real write, not a redirect to a payment page. */
   getUserData():void{
     if (this.checkOutForm.invalid || this.isSubmitting) { this.checkOutForm.markAllAsTouched(); return }
     this.isSubmitting = true
-    let userData = this.checkOutForm.getRawValue()
-    this._CartService.checkOut(this.cartID , userData ).subscribe({
-      error:()=>{ this.isSubmitting = false },
+    this._CartService.checkOut(this.cartID , this.checkOutForm.getRawValue() ).subscribe({
+      error:(err)=>{
+        this.isSubmitting = false
+        this._ToastrService.error(err?.error?.message ?? 'Could not place the order. Please try again.')
+      },
       next:(response)=>{
+        this.isSubmitting = false
         if (response.status == "success") {
-          window.open(response.session.url,"_self")
-          
+          this.cart.reset()
+          this._ToastrService.success('Order placed. You can find it under My Orders.')
+          this._Router.navigate(['/allorders'])
         }
       }
-    })    
+    })
   }
 
 }

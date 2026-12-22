@@ -1,0 +1,112 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using FreshCart.Api.Models;
+using FreshCart.Api.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace FreshCart.Api.Data;
+
+public static class DbSeeder
+{
+    public const string DemoEmail = "demo@freshcart.dev";
+    public const string DemoPassword = "Freshcart123";
+
+    private record SeedFile(List<SeedCategory> Categories, List<SeedBrand> Brands, List<SeedProduct> Products);
+    private record SeedCategory(string _id, string name, string slug, string? image);
+    private record SeedBrand(string _id, string name, string slug, string? image);
+    private record SeedProduct(
+        string id, string title, string slug, string description, int quantity, decimal price,
+        string imageCover, List<string> images,
+        SeedCategory category, SeedBrand brand,
+        double ratingsAverage, int ratingsQuantity, int sold, DateTime? createdAt);
+
+    /// <summary>Creates the schema (and waits for a slow Postgres) then seeds the catalogue once.</summary>
+    public static async Task InitialiseAsync(IServiceProvider services, ILogger logger)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        for (var attempt = 1; attempt <= 10; attempt++)
+        {
+            try
+            {
+                await db.Database.EnsureCreatedAsync();
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning("Database not ready (attempt {Attempt}/10): {Message}", attempt, ex.Message);
+                if (attempt == 10) throw;
+                await Task.Delay(TimeSpan.FromSeconds(3));
+            }
+        }
+
+        // A ready-to-use demo account, so anyone opening the deployed app can sign in without registering.
+        if (!await db.Users.AnyAsync(u => u.Email == DemoEmail))
+        {
+            var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
+            db.Users.Add(new User
+            {
+                Name = "Demo User",
+                Email = DemoEmail,
+                PasswordHash = hasher.Hash(DemoPassword),
+                Phone = "01000000000",
+                Role = "user",
+                EmailConfirmed = true,
+                TwoFactorEnabled = false
+            });
+            await db.SaveChangesAsync();
+            logger.LogInformation("Seeded demo account {Email}", DemoEmail);
+        }
+
+        if (await db.Products.AnyAsync())
+        {
+            logger.LogInformation("Catalogue already seeded ({Count} products).", await db.Products.CountAsync());
+            return;
+        }
+
+        var path = Path.Combine(AppContext.BaseDirectory, "Data", "seed-products.json");
+        if (!File.Exists(path)) path = Path.Combine(Directory.GetCurrentDirectory(), "Data", "seed-products.json");
+        if (!File.Exists(path))
+        {
+            logger.LogWarning("seed-products.json not found, skipping seed.");
+            return;
+        }
+
+        var json = await File.ReadAllTextAsync(path);
+        var seed = JsonSerializer.Deserialize<SeedFile>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (seed is null) return;
+
+        foreach (var c in seed.Categories)
+            db.Categories.Add(new Category { Id = c._id, Name = c.name, Slug = c.slug, Image = c.image });
+
+        foreach (var b in seed.Brands)
+            db.Brands.Add(new Brand { Id = b._id, Name = b.name, Slug = b.slug, Image = b.image });
+
+        foreach (var p in seed.Products)
+        {
+            db.Products.Add(new Product
+            {
+                Id = p.id,
+                Title = p.title,
+                Slug = p.slug,
+                Description = p.description ?? string.Empty,
+                Quantity = p.quantity,
+                Price = p.price,
+                ImageCover = p.imageCover,
+                Images = p.images ?? new List<string>(),
+                CategoryId = p.category._id,
+                BrandId = p.brand._id,
+                RatingsAverage = p.ratingsAverage,
+                RatingsQuantity = p.ratingsQuantity,
+                Sold = p.sold,
+                CreatedAt = p.createdAt ?? DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded {Products} products, {Categories} categories, {Brands} brands.",
+            seed.Products.Count, seed.Categories.Count, seed.Brands.Count);
+    }
+}

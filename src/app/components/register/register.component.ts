@@ -34,9 +34,12 @@ export class RegisterComponent {
       let userData = this.registerForm.value
       // using register API
       this._AuthService.register(userData).subscribe({
-        next:()=>{
+        next:(response)=>{
           this.isLoading=false
-          this._Router.navigate(['/login'])
+          // Signup now sends a 6-digit code: confirm the email before signing in.
+          this._Router.navigate(['/verify'], {
+            queryParams: { email: userData.email, purpose: 'signup', devCode: response?.devCode ?? '' }
+          })
         }
         ,error:(err)=>{
           this.isLoading=false
