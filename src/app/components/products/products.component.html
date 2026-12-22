@@ -2,7 +2,7 @@
   <div>
     <input
       type="search"
-      class="form-control w-75 mx-auto my-4"
+      class="form-control mx-auto my-[24px] w-[75%]"
       placeholder="Search . . ."
       aria-label="Search products"
       data-testid="search"
@@ -10,9 +10,9 @@
     />
   </div>
 
-  <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-center tw:gap-3 tw:mb-4" data-testid="toolbar">
+  <div class="mb-[16px] flex flex-wrap items-center justify-center gap-[16px]" data-testid="toolbar">
     <select
-      class="form-select tw:w-auto"
+      class="form-select w-auto"
       aria-label="Filter by category"
       data-testid="category"
       (change)="onCategory($event)"
@@ -23,16 +23,16 @@
         <option [value]="name">{{ name }}</option>
       }
     </select>
-    <select class="form-select tw:w-auto" aria-label="Sort products" data-testid="sort" (change)="onSort($event)" [value]="catalogue.sort()">
+    <select class="form-select w-auto" aria-label="Sort products" data-testid="sort" (change)="onSort($event)" [value]="catalogue.sort()">
       @for (option of sortOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
     </select>
-    <span class="tw:text-sm tw:text-gray-500" data-testid="result-count" aria-live="polite">
+    <span class="text-[14px] text-[#6b7280]" data-testid="result-count" aria-live="polite">
       {{ catalogue.filtered().length }} of {{ catalogue.products().length }} products
     </span>
     @if (catalogue.query() || catalogue.category() || catalogue.sort() !== 'relevance') {
-      <button type="button" class="btn btn-link p-0 tw:text-sm tw:text-green-700" (click)="clear()">Clear filters</button>
+      <button type="button" class="btn btn-link p-0 text-[14px] text-brand" (click)="clear()">Clear filters</button>
     }
   </div>
 
