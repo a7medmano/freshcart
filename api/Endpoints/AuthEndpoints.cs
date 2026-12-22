@@ -86,17 +86,14 @@ public static class AuthEndpoints
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
 
-            var code = Random.Shared.Next(100000, 999999).ToString();
-            user.ResetCode = code;
-            user.ResetCodeExpiresAt = DateTime.UtcNow.AddMinutes(15);
-            await db.SaveChangesAsync();
-            logger.LogInformation("Password reset code for {Email}: {Code}", email, code);
-
-            return Results.Ok(new
+            // There is no mail provider on this server, so a reset code could never reach the user.
+            // Say so plainly instead of pretending an email went out.
+            logger.LogInformation("Password reset requested for {Email} but email sending is not configured", email);
+            return Results.Json(new
             {
-                status = "success",
-                message = "Reset code sent to your email"
-            });
+                status = "unavailable",
+                message = "Password reset by email is not available on this server. Sign in with your password, or create a new account."
+            }, statusCode: 503);
         })
         .WithSummary("Start a password reset")
         .Produces(200).Produces(404);
