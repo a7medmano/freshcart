@@ -26,7 +26,7 @@
       [class.hidden]="!menuOpen()"
       id="navbarSupportedContent"
     >
-      <ul class="flex flex-col md:mb-0 md:flex-row md:items-center">
+      <ul class="flex list-none flex-col md:mb-0 md:flex-row md:items-center">
         <li class="text-center">
           <a class="block p-[8px] text-black/65" routerLink="/home" routerLinkActive="active-link" (click)="autoClose()">Home</a>
         </li>
@@ -46,7 +46,7 @@
         }
       </ul>
 
-      <ul class="flex flex-col md:mb-0 md:ml-auto md:flex-row md:items-center">
+      <ul class="flex list-none flex-col md:mb-0 md:ml-auto md:flex-row md:items-center">
         @if (!signedIn()) {
           <li class="flex items-center gap-[8px]">
             <a class="rounded-[6px] border border-brand px-[12px] py-[6px] text-brand" routerLink="/login" data-testid="header-login">Login</a>
@@ -90,6 +90,6 @@
   </div>
 }
 <!-- home,cart,products,categories,brands -->
-<div class="container py-5 my-5">
+<div class="mx-auto w-full max-w-[540px] px-[12px] py-[48px] my-[48px] sm:max-w-[720px] md:max-w-[960px] lg:max-w-[1140px] xl:max-w-[1320px]">
   <router-outlet></router-outlet>
 </div>
