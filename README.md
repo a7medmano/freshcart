@@ -1,14 +1,36 @@
 # FreshCart
 
-Built: 2026
+Full-stack demo store: an Angular 22 front end on top of an ASP.NET Core 9 API with its own
+database. The catalogue, the cart and the orders live on the server, so an order placed in the
+browser is still there when you come back to it.
 
-An e-commerce front end in Angular: browse products, search, categories, brands, cart, wishlist, checkout and order history, all against a practice REST API.
+| | |
+| --- | --- |
+| App | https://freshcart-web-cf9u.onrender.com |
+| API | https://freshcart-api-g4zc.onrender.com |
+| Swagger | https://freshcart-api-g4zc.onrender.com/swagger/index.html |
+| Health | https://freshcart-api-g4zc.onrender.com/api/health |
+| Demo account | `demo@freshcart.dev` / `Freshcart123` |
 
-Live: https://freshcart-ng.vercel.app/
+The demo account is pre-confirmed, so it signs in straight away without an email code. It is also
+shown on the login page.
+
+Both services run on Render's free plan: the API sleeps after 15 minutes idle, so the first request
+after a quiet spell takes about 50 seconds. The free Postgres database is deleted 30 days after it
+is created, so move the connection string to another free Postgres (Neon, Supabase) before then.
+
+## What is in here
+
+- `src/` — the Angular app. Services read the API base URL from `src/environments/`, so a local run
+  talks to `http://localhost:5080` and a production build talks to the deployed API.
+- `api/` — the ASP.NET Core Web API: EF Core, SQLite locally and Postgres in production, JWT auth,
+  6-digit email verification, seeded catalogue, Swagger.
+
+
 
 ## Screenshots
 
-Live demo: https://freshcart-ng.vercel.app/
+Live demo: https://freshcart-web-cf9u.onrender.com/
 
 Captured while signed in to a demo account. Everything past the login page needs an account.
 
@@ -71,3 +93,52 @@ Set `CHROME_BIN` if Chrome is not found. The e2e run serves `dist/fresh-cart` on
 **15 Playwright tests** (all passing): login error and route protection, register validation, search across both API pages, category filter plus sort, add to cart with header badge, quantity and remove, wish list toggle, checkout validation and the Stripe session request with the live return URL, log out, manifest and icons, service worker script, offline banner, retry of a failing request, deep links on refresh (including `/checkOut/:id`), and a real service worker registration that reloads the app shell while offline.
 
 Not covered: the real Stripe page and the real API's behaviour (mocked in e2e), and installing the PWA on a phone.
+
+## The API (`api/`)
+
+ASP.NET Core 9, EF Core, minimal APIs, Swagger. It speaks the same response shapes the Angular
+client already used, so the front end only had to change its base URL and the checkout call.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/v1/auth/signup` | Create an account and send a 6-digit code |
+| `POST /api/v1/auth/signin` | Sign in with email and password (JWT) |
+| `POST /api/v1/auth/verifyOtp` | Confirm the email, or finish a two-step sign-in |
+| `POST /api/v1/auth/resendOtp` | New code: 45s cooldown, 6 per hour |
+| `PUT /api/v1/auth/two-factor` | Turn the optional second step on or off |
+| `POST /api/v1/auth/forgotPasswords` · `verifyResetCode` · `resetPassword` | Password reset |
+| `GET /api/v1/products` | List with `keyword`, `category`, `brand`, `sort`, `minPrice`, `maxPrice`, `page`, `limit` |
+| `GET /api/v1/products/{id}` | One product by id or slug |
+| `GET /api/v1/categories`, `/api/v1/brands` | Catalogue metadata |
+| `GET/POST/PUT/DELETE /api/v2/cart` | The signed-in user's cart |
+| `POST /api/v1/orders/{cartId}` | Turn the cart into an order, empty the cart, move stock |
+| `GET /api/v1/orders/user/{userId}` | Order history |
+| `GET/POST/DELETE /api/v1/wishlist` | Wish list |
+
+Auth is a JWT in the `token` header (the Angular interceptor's format) or `Authorization: Bearer`.
+The token carries the user id in an `id` claim because the client decodes it with `jwt-decode`.
+
+### Verification codes
+
+Signup sends a 6-digit code and the account cannot sign in until it is confirmed. Each user can
+also switch on a second step at sign-in. The code is stored as a SHA-256 hash with a server-side
+pepper, expires after 10 minutes, is burned after 5 wrong attempts, and requests are rate limited.
+
+Mail goes out over SMTP. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM`
+to send through Gmail with an app password (`smtp.gmail.com`, port 587). The message is plain text
+plus light HTML with the subject `Your FreshCart verification code`, no links and no images, sent
+from the owner's own Gmail address so it lands in the inbox rather than spam.
+
+With no SMTP settings the code is written to the API log, and the API also returns it in the
+response (`devCode`) so the flow can be walked through without a mailbox.
+
+### Running it locally
+
+```bash
+cd api && dotnet run            # http://localhost:5080, Swagger at /swagger
+npm install && npm start        # http://localhost:4200, talks to localhost:5080
+```
+
+Without `DATABASE_URL` the API uses a local SQLite file; set `DATABASE_URL` to a Postgres URL to
+run against Postgres. The catalogue seeds itself on first boot from `api/Data/seed-products.json`
+(56 products, images served from `api/wwwroot/images/products`).
