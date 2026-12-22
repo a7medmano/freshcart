@@ -13,8 +13,47 @@
       type="image/x-icon"
       href="./assets/images/freshcart-logo.svg"
     />
+    <style>
+      /* Splash shown until Angular renders the first view: white page, the logo in the middle. */
+      html,
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+      .app-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        z-index: 9999;
+      }
+      .app-splash img {
+        width: 190px;
+        max-width: 55vw;
+        height: auto;
+      }
+      .app-splash__pulse {
+        animation: app-splash-pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes app-splash-pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.55;
+        }
+      }
+    </style>
   </head>
   <body>
-    <app-root></app-root>
+    <!-- Replaced by the app as soon as Angular renders, so the splash disappears on its own. -->
+    <app-root>
+      <div class="app-splash" data-testid="app-splash" aria-hidden="true">
+        <img class="app-splash__pulse" src="assets/images/freshcart-logo.svg" alt="" />
+      </div>
+    </app-root>
   </body>
 </html>
