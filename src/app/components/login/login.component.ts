@@ -30,6 +30,12 @@ export class LoginComponent {
     this._AuthService.login(userData).subscribe({
       next:(response)=>{
         this.isLoading=false
+        if (response.requiresOtp) {
+          this._Router.navigate(['/verify'], {
+            queryParams: { email: response.email ?? userData.email, purpose: response.purpose ?? 'login', devCode: response.devCode ?? '' }
+          })
+          return
+        }
         if (response.message == "success") {
           localStorage.setItem('token',response.token)
           this._AuthService.saveTokenGlobal()

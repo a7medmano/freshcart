@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -8,7 +9,7 @@ import { Observable } from 'rxjs';
 export class WishlishService {
   constructor(private _HttpClient: HttpClient) {}
 
-  baseURL: string = 'https://ecommerce.routemisr.com';
+  baseURL: string = environment.apiBaseUrl;
 
   addToWishList(id:string): Observable<any> {
     return this._HttpClient.post(this.baseURL + '/api/v1/wishlist',

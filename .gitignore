@@ -43,3 +43,10 @@ Thumbs.db
 
 /test-results/
 /playwright-report/
+
+# ASP.NET Core API
+api/bin/
+api/obj/
+api/*.db
+api/*.db-shm
+api/*.db-wal

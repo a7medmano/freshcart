@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { Product } from '../interfaces/product';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +11,7 @@ export class ProductService {
 
   constructor(private _HttpClient:HttpClient) { }
 
-  baseURL: string = 'https://ecommerce.routemisr.com';
+  baseURL: string = environment.apiBaseUrl;
 
   getAllProducts(page:number = 1):Observable<any>{
     return this._HttpClient.get(this.baseURL+`/api/v1/products?page=${page}`)
