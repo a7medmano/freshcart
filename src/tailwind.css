@@ -3,6 +3,8 @@
 @import "tailwindcss/theme.css";
 @source "./app/ui";
 @source "./app/components/footer";
+@source "./app/components/product-details";
+@source "./app/components/cart";
 @source "./app/components/not-found";
 @source "./app/components/login";
 @source "./app/components/product-card";
