@@ -15,6 +15,7 @@ export const routes: Routes = [
     {path:"wishList",canActivate:[authGuard],loadComponent:()=>import("./components/wish-list/wish-list.component").then((m)=>m.WishListComponent),title:"My Wish List"},
     {path:"checkOut/:cartID",canActivate:[authGuard],loadComponent:()=>import("./components/check-out/check-out.component").then((m)=>m.CheckOutComponent),title:"Check Out"},
     {path:"allorders",canActivate:[authGuard],loadComponent:()=>import("./components/allorders/allorders.component").then((m)=>m.AllordersComponent),title:"All Orders"},
+    {path:"**",loadComponent:()=>import("./components/not-found/not-found.component").then((m)=>m.NotFoundComponent),title:"Not Found 404"},
   ]
 },
 // auth layout
@@ -25,6 +26,4 @@ children:[
   {path:"resetPassword",loadComponent:()=>import("./components/forgot-password/forgot-password.component").then((m)=>m.ForgotPasswordComponent)},
   {path:"verify",loadComponent:()=>import("./components/verify-otp/verify-otp.component").then((m)=>m.VerifyOtpComponent),title:"Verify Your Email"},
 ]},
-// not found
-{path:"**",loadComponent:()=>import("./components/not-found/not-found.component").then((m)=>m.NotFoundComponent),title:"Not Found 404"}
 ];
