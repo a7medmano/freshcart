@@ -6,6 +6,7 @@
 // Tailwind: utilities only (no preflight) so the existing look is untouched.
 @import "tailwindcss/theme.css" layer(theme);
 @source "./app/ui";
+@source "./app/components/footer";
 @import "tailwindcss/utilities.css" source(none) layer(utilities);
 
 // global styles
