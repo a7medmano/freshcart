@@ -3,6 +3,10 @@
 
 @import 'ngx-toastr/toastr';
 
+// Tailwind: utilities only (no preflight) so the existing look is untouched.
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 // global styles
 $main-color: #0aad0a;
 $light-color: #f0f3f2;
