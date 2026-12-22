@@ -36,35 +36,22 @@ public static class AuthEndpoints
             if (await db.Users.AnyAsync(u => u.Email == email))
                 return HttpHelpers.Fail(409, "This email is already registered");
 
-            // No mail provider means the code can never reach the user, so say so instead of
-            // pretending a code was sent.
-            if (!mailer.IsConfigured)
-                return HttpHelpers.Fail(503,
-                    "Email sending is not configured on this server, so the verification code cannot be delivered. " +
-                    "Sign in with the demo account instead, or ask the owner to set the SMTP settings.");
-
             var user = new User
             {
                 Name = name,
                 Email = email,
                 PasswordHash = hasher.Hash(password),
                 Phone = body.phone?.Trim(),
-                EmailConfirmed = false
+                EmailConfirmed = true
             };
             db.Users.Add(user);
             await db.SaveChangesAsync();
 
-            var issued = otp.Issue(user, "signup", jwtOptions.Key);
-            if (!issued.Allowed) return HttpHelpers.Fail(429, issued.Error ?? "Too many codes requested");
-            await db.SaveChangesAsync();
-            await mailer.SendOtpAsync(user.Email, issued.Code, "signup");
-
+            // No email verification step: the account is usable the moment it is created.
             return Results.Json(new
             {
                 message = "success",
-                requiresOtp = true,
-                purpose = "signup",
-                email = user.Email,
+                token = tokens.CreateToken(user),
                 user = new { name = user.Name, email = user.Email, role = user.Role }
             }, statusCode: 201);
         })
@@ -80,39 +67,6 @@ public static class AuthEndpoints
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user is null || !hasher.Verify(password, user.PasswordHash))
                 return HttpHelpers.Fail(401, "Incorrect email or password");
-
-            if (!user.EmailConfirmed)
-            {
-                var code = otp.Issue(user, "signup", jwtOptions.Key);
-                if (code.Allowed)
-                {
-                    await db.SaveChangesAsync();
-                    await mailer.SendOtpAsync(user.Email, code.Code, "signup");
-                }
-                return Results.Json(new
-                {
-                    status = "fail",
-                    message = "Confirm your email first: we sent you a 6-digit code",
-                    requiresOtp = true,
-                    purpose = "signup",
-                    email = user.Email
-                }, statusCode: 403);
-            }
-
-            if (user.TwoFactorEnabled)
-            {
-                var issued = otp.Issue(user, "login", jwtOptions.Key);
-                if (!issued.Allowed) return HttpHelpers.Fail(429, issued.Error ?? "Too many codes requested");
-                await db.SaveChangesAsync();
-                await mailer.SendOtpAsync(user.Email, issued.Code, "login");
-                return Results.Ok(new
-                {
-                    message = "otp_required",
-                    requiresOtp = true,
-                    purpose = "login",
-                    email = user.Email
-                });
-            }
 
             return Results.Ok(new
             {
