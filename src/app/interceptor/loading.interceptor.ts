@@ -1,11 +1,4 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { finalize } from 'rxjs';
-import { NgxSpinnerService } from 'ngx-spinner';
 
-/** Shows the global spinner around each request. */
-export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
-  const spinner = inject(NgxSpinnerService);
-  spinner.show();
-  return next(req).pipe(finalize(() => spinner.hide()));
-};
+/** Requests run without a global spinner: the app never blocks the page behind a rotating overlay. */
+export const loadingInterceptor: HttpInterceptorFn = (req, next) => next(req);

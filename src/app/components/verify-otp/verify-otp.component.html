@@ -27,7 +27,7 @@
   <div class="d-flex gap-2 justify-content-center mt-3">
     <button class="btn btn-main" type="submit" [disabled]="isLoading">
       @if (!isLoading) { <span>Verify</span> }
-      @if (isLoading) { <i class="fas fa-spin fa-spinner"></i> }
+      @if (isLoading) { <i class="fas fa-spinner"></i> }
     </button>
     <button class="btn border" type="button" (click)="resend()" [disabled]="cooldown > 0">
       {{ cooldown > 0 ? 'Resend in ' + cooldown + 's' : 'Send a new code' }}
