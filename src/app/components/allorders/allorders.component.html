@@ -1,13 +1,13 @@
 <section>
   @for (order of userOrders; track order) {
-    <div class="mb-3 border-bottom">
+    <div class="mb-[16px] border-b border-[#dee2e6]">
       <div>
-        <h5 class="main-text-color border-bottom d-inline-block text-primary">
+        <h5 class="mb-0 inline-block border-b border-[#dee2e6] text-[20px] font-medium leading-[1.2] text-brand">
           Total Order Price : {{ order.totalOrderPrice | currency : " EGP " }}
         </h5>
         <p>
           Payment status:
-          <span class="text-main-color">{{ order.isPaid }}</span>
+          <span class="text-brand">{{ order.isPaid }}</span>
         </p>
         <p>Payment date: {{ order.paidAt | date }}</p>
         <p>Payment method : {{ order.paymentMethodType }}</p>

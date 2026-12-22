@@ -1,4 +1,28 @@
-/* Tailwind v4: theme tokens + utilities only, all prefixed `tw:`. No preflight, so Bootstrap keeps owning base styles.
-   Utilities are left unlayered so they win over Bootstrap's unlayered rules where both set the same property. */
-@import "tailwindcss/theme.css" prefix(tw);
-@import "tailwindcss/utilities.css" prefix(tw);
+/* Tailwind entry point: plain CSS so the build's PostCSS step sees the real
+   @import / @source / @theme at-rules. Sass would rewrite them. */
+@import "tailwindcss/theme.css";
+@source "./app/ui";
+@source "./app/components/footer";
+@source "./app/components/check-out";
+@source "./app/components/allorders";
+@source "./app/components/register";
+@source "./app/components/product-details";
+@source "./app/components/cart";
+@source "./app/components/not-found";
+@source "./app/components/login";
+@source "./app/components/product-card";
+@source "./app/components/home";
+@source "./app/components/products";
+@source "./app/layouts/main-layout";
+@source "./app/layouts/auth-layout";
+@import "tailwindcss/utilities.css" source(none);
+
+@theme {
+  --color-brand: #0aad0a;
+  --color-brand-dark: #088a08;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8f9fa;
+  --color-border-soft: #dee2e6;
+  --color-ink: #1f2937;
+  --color-muted: #6b7280;
+}

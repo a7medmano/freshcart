@@ -3,6 +3,11 @@
 
 @import 'ngx-toastr/toastr';
 
+
+// Tailwind theme tokens: the same palette the Sass partial carries, so utilities
+// and component styles never drift apart.
+
+
 // global styles
 $main-color: #0aad0a;
 $light-color: #f0f3f2;

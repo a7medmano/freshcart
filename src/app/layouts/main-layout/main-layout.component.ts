@@ -37,6 +37,9 @@ export class MainLayoutComponent implements OnInit {
   /** The header shows the shop to everyone; the account links only to a signed-in user. */
   readonly signedIn = signal(localStorage.getItem('token') !== null);
 
+  /** Mobile menu state for the header (replaces the Bootstrap collapse script). */
+  readonly menuOpen = signal(false);
+
   ngOnInit(): void {
     // load cart and wishlist state on refresh, only when there is a session to load them for
     if (this.signedIn()) {
