@@ -9,6 +9,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 
+import { signal } from '@angular/core';
 import {
   Router,
   RouterLink,
@@ -33,14 +34,20 @@ export class MainLayoutComponent implements OnInit {
   readonly wishlist = inject(WishlistStore);
   readonly network = inject(NetworkService);
 
+  /** The header shows the shop to everyone; the account links only to a signed-in user. */
+  readonly signedIn = signal(localStorage.getItem('token') !== null);
+
   ngOnInit(): void {
-    // load cart and wishlist state on refresh
-    this.cart.load();
-    this.wishlist.load();
+    // load cart and wishlist state on refresh, only when there is a session to load them for
+    if (this.signedIn()) {
+      this.cart.load();
+      this.wishlist.load();
+    }
   }
 
   logOut(): void {
     localStorage.removeItem('token');
+    this.signedIn.set(false);
     this.cart.reset();
     this.wishlist.reset();
     this._Router.navigate(['/login']);

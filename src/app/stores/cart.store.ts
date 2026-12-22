@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, concatMap, EMPTY, pipe, switchMap, tap } from 'rxjs';
@@ -22,7 +23,7 @@ export const initialCartState: CartState = { cartId: '', items: [], totalPrice: 
 export const CartStore = signalStore(
   { providedIn: 'root' },
   withState<CartState>(initialCartState),
-  withMethods((store, api = inject(CartService), toastr = inject(ToastrService)) => {
+  withMethods((store, api = inject(CartService), toastr = inject(ToastrService), router = inject(Router)) => {
     const fail = () => {
       toastr.error('Something went wrong. Please try again.');
       patchState(store, { loading: false });
@@ -55,15 +56,19 @@ export const CartStore = signalStore(
       /** concatMap: rapid clicks on different products all go through, in order. */
       add: rxMethod<string>(
         pipe(
-          concatMap((id) =>
-            api.addToCart(id).pipe(
-              tap((response) => {
-                apply(response);
-                toastr.success(response.message);
-              }),
-              catchError(fail)
-            )
-          )
+          concatMap((id) => {
+            if (localStorage.getItem('token') === null) {
+              router.navigate(['/login']);
+              return EMPTY;
+            }
+            return api.addToCart(id).pipe(
+                tap((response) => {
+                  apply(response);
+                  toastr.success(response.message);
+                }),
+                catchError(fail)
+              );
+          })
         )
       ),
       remove: rxMethod<string>(

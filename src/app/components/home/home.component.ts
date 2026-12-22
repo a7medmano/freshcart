@@ -25,7 +25,7 @@ export class HomeComponent implements OnInit {
   ngOnInit(): void {
     this.catalogue.clearFilters();
     this.catalogue.load();
-    this.wishlist.load();
+    if (localStorage.getItem('token') !== null) this.wishlist.load();
     this.searchControl.valueChanges
       .pipe(
         map((value) => value.trim()),

@@ -21,7 +21,7 @@ export const WishlistStore = signalStore(
       return (id: string) => set.has(id);
     }),
   })),
-  withMethods((store, api = inject(WishlishService), toastr = inject(ToastrService)) => {
+  withMethods((store, api = inject(WishlishService), toastr = inject(ToastrService), router = inject(Router)) => {
     const load = rxMethod<void>(
       pipe(
         switchMap(() =>
@@ -43,15 +43,19 @@ export const WishlistStore = signalStore(
       load,
       add: rxMethod<string>(
         pipe(
-          concatMap((id) =>
-            api.addToWishList(id).pipe(
-              tap((response) => {
-                patchState(store, { ids: response.data });
-                toastr.success(response.message);
-              }),
-              catchError(fail)
-            )
-          )
+          concatMap((id) => {
+            if (localStorage.getItem('token') === null) {
+              router.navigate(['/login']);
+              return EMPTY;
+            }
+            return api.addToWishList(id).pipe(
+                tap((response) => {
+                  patchState(store, { ids: response.data });
+                  toastr.success(response.message);
+                }),
+                catchError(fail)
+              );
+          })
         )
       ),
       remove: rxMethod<string>(
