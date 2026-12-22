@@ -9,6 +9,19 @@
 @source "./app/components/footer";
 @import "tailwindcss/utilities.css" source(none) layer(utilities);
 
+// Tailwind theme tokens: the same palette the Sass partial carries, so utilities
+// and component styles never drift apart.
+@theme {
+  --color-brand: #0aad0a;
+  --color-brand-dark: #088a08;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8f9fa;
+  --color-border-soft: #dee2e6;
+  --color-ink: #1f2937;
+  --color-muted: #6b7280;
+}
+
+
 // global styles
 $main-color: #0aad0a;
 $light-color: #f0f3f2;
