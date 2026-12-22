@@ -3,6 +3,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
+import { NgxSpinnerService } from 'ngx-spinner';
+import { finalize } from 'rxjs';
 
 @Component({
     selector: 'login',
@@ -13,7 +15,7 @@ import { AuthService } from 'src/app/services/auth.service';
 })
 export class LoginComponent {
   
-  constructor(private _FormBuilder:NonNullableFormBuilder , private _Router:Router , private _AuthService:AuthService){}
+  constructor(private _FormBuilder:NonNullableFormBuilder , private _Router:Router , private _AuthService:AuthService , private _Spinner:NgxSpinnerService){}
 
   isLoading:boolean = false
   serverErrorResponse:string=""
@@ -27,7 +29,8 @@ export class LoginComponent {
     if (this.loginForm.invalid || this.isLoading) { this.loginForm.markAllAsTouched(); return }
     this.isLoading=true
     let userData = this.loginForm.value
-    this._AuthService.login(userData).subscribe({
+    // Guarantee the global spinner closes however the request ends (success, error, or teardown).
+    this._AuthService.login(userData).pipe(finalize(() => this._Spinner.hide())).subscribe({
       next:(response)=>{
         this.isLoading=false
         if (response.requiresOtp) {
