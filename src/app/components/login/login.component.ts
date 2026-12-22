@@ -32,7 +32,7 @@ export class LoginComponent {
         this.isLoading=false
         if (response.requiresOtp) {
           this._Router.navigate(['/verify'], {
-            queryParams: { email: response.email ?? userData.email, purpose: response.purpose ?? 'login', devCode: response.devCode ?? '' }
+            queryParams: { email: response.email ?? userData.email, purpose: response.purpose ?? 'login' }
           })
           return
         }

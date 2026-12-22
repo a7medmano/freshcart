@@ -4,12 +4,6 @@
     We sent a 6-digit code to <strong>{{ email }}</strong>.
   </p>
 
-  @if (devCode) {
-    <p class="alert alert-info py-2">
-      Demo API, no email is sent. Your code is <strong data-testid="dev-otp-code">{{ devCode }}</strong>
-    </p>
-  }
-
   <div class="w-75 mx-auto mb-4">
     <label for="code">Verification code:</label>
     <input

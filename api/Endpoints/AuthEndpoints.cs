@@ -36,6 +36,13 @@ public static class AuthEndpoints
             if (await db.Users.AnyAsync(u => u.Email == email))
                 return HttpHelpers.Fail(409, "This email is already registered");
 
+            // No mail provider means the code can never reach the user, so say so instead of
+            // pretending a code was sent.
+            if (!mailer.IsConfigured)
+                return HttpHelpers.Fail(503,
+                    "Email sending is not configured on this server, so the verification code cannot be delivered. " +
+                    "Sign in with the demo account instead, or ask the owner to set the SMTP settings.");
+
             var user = new User
             {
                 Name = name,
@@ -58,9 +65,7 @@ public static class AuthEndpoints
                 requiresOtp = true,
                 purpose = "signup",
                 email = user.Email,
-                user = new { name = user.Name, email = user.Email, role = user.Role },
-                // Only while no mail provider is connected: makes the demo flow usable.
-                devCode = mailer.IsConfigured ? null : issued.Code
+                user = new { name = user.Name, email = user.Email, role = user.Role }
             }, statusCode: 201);
         })
         .WithSummary("Register a new account")
@@ -105,8 +110,7 @@ public static class AuthEndpoints
                     message = "otp_required",
                     requiresOtp = true,
                     purpose = "login",
-                    email = user.Email,
-                    devCode = mailer.IsConfigured ? null : issued.Code
+                    email = user.Email
                 });
             }
 
@@ -137,9 +141,7 @@ public static class AuthEndpoints
             return Results.Ok(new
             {
                 status = "success",
-                message = "Reset code sent to your email",
-                demoResetCode = code,
-                note = "This demo API has no mail provider, so the code is returned here instead of being emailed."
+                message = "Reset code sent to your email"
             });
         })
         .WithSummary("Start a password reset")
@@ -219,8 +221,7 @@ public static class AuthEndpoints
             return Results.Ok(new
             {
                 status = "success",
-                message = "A new code is on its way",
-                devCode = mailer.IsConfigured ? null : issued.Code
+                message = "A new code is on its way"
             });
         })
         .WithSummary("Send a fresh 6-digit code (45s cooldown, 6 per hour)")

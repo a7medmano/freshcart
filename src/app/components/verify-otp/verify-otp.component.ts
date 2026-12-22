@@ -22,7 +22,6 @@ export class VerifyOtpComponent implements OnInit {
   purpose: 'signup' | 'login' = 'signup';
   isLoading = false;
   serverErrorResponse = '';
-  devCode = '';
   cooldown = 0;
 
   codeForm = this._FormBuilder.group({
@@ -33,7 +32,6 @@ export class VerifyOtpComponent implements OnInit {
     this._Route.queryParamMap.subscribe((params) => {
       this.email = params.get('email') ?? '';
       this.purpose = params.get('purpose') === 'login' ? 'login' : 'signup';
-      this.devCode = params.get('devCode') ?? '';
     });
   }
 
@@ -65,7 +63,6 @@ export class VerifyOtpComponent implements OnInit {
     if (this.cooldown > 0 || this.isLoading) return;
     this._AuthService.resendOtp({ email: this.email, purpose: this.purpose }).subscribe({
       next: (response) => {
-        this.devCode = response.devCode ?? '';
         this._ToastrService.success(response.message ?? 'A new code is on its way');
         this.startCooldown();
       },

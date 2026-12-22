@@ -30,8 +30,6 @@ export class ForgotPasswordComponent {
   phase2: boolean = false;
   phase3: boolean = false;
   userEmail: string = '';
-  /** The demo API has no mail provider, so it returns the reset code and we show it here. */
-  demoCode: string = '';
   serverErrorResponse: string = '';
 
   sendCodeInput: FormGroup = this._FormBuilder.group({
@@ -53,7 +51,6 @@ export class ForgotPasswordComponent {
 
     this._ResetPassService.sendVerifyCode(userData).subscribe({
       next: (response) => {
-        this.demoCode = response.demoResetCode ?? '';
         this._ToastrService.success(response.message);
         this.phase1 = false;
         this.phase2 = true;
