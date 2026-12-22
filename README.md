@@ -9,8 +9,8 @@ FreshCart is a full-stack demo store. Its Angular frontend uses an ASP.NET Core 
 ## Stack
 
 - Angular 22 standalone components, TypeScript 6, RxJS, and NgRx Signal Store
-- Tailwind CSS 4 utilities alongside Bootstrap 5.3, Font Awesome, and Angular service worker support
-- ASP.NET Core 9 minimal API, Entity Framework Core, JWT authentication, and SQLite for local development
+- Tailwind CSS 4 utilities with Sass-based component styles and design tokens, alongside Bootstrap 5.3, Font Awesome, and Angular service worker support
+- ASP.NET Core 11 minimal API, Entity Framework Core, JWT authentication, and SQLite for local development
 - PostgreSQL can be used for a deployed API; local runs use SQLite by default
 - Jasmine/Karma unit tests and Playwright end-to-end tests
 
@@ -27,7 +27,7 @@ Routes are grouped by purpose: `/api/v1/auth/*` for accounts and verification; `
 
 ## Run locally
 
-Requirements: Node.js 22 with npm 10 and the .NET 9 SDK.
+Requirements: Node.js 22 with npm 10 and the .NET 11 SDK.
 
 1. Start the API from the repository root. It uses the included SQLite configuration by default. Set `DATABASE_URL` only if you want to use a PostgreSQL database instead.
 
