@@ -34,6 +34,11 @@
         max-width: 55vw;
         height: auto;
       }
+      .app-splash--hide {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 300ms ease;
+      }
       .app-splash__pulse {
         animation: app-splash-pulse 1.2s ease-in-out infinite;
       }
@@ -49,11 +54,10 @@
     </style>
   </head>
   <body>
-    <!-- Replaced by the app as soon as Angular renders, so the splash disappears on its own. -->
-    <app-root>
-      <div class="app-splash" data-testid="app-splash" aria-hidden="true">
-        <img class="app-splash__pulse" src="assets/images/freshcart-logo.svg" alt="" />
-      </div>
-    </app-root>
+    <!-- Shown on the first load only; main.ts removes it after SPLASH_MIN_MS. -->
+    <div id="app-splash" class="app-splash" data-testid="app-splash" aria-hidden="true">
+      <img class="app-splash__pulse" src="assets/images/freshcart-logo.svg" alt="" />
+    </div>
+    <app-root></app-root>
   </body>
 </html>
