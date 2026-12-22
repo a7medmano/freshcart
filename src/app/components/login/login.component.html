@@ -1,23 +1,23 @@
 <form
-  class="w-75 mx-auto p-md-4 rounded-4 shadow"
+  class="mx-auto w-[75%] rounded-[16px] p-[24px] shadow-[0_8px_16px_rgba(0,0,0,0.15)]"
   [formGroup]="loginForm"
   (ngSubmit)="login()"
   >
   <h2>Login Now :</h2>
 
-  <div class="alert alert-info py-2" data-testid="demo-account">
+  <div class="rounded-[6px] border border-[#b6effb] bg-[#cff4fc] px-[16px] py-[8px] text-[#055160]" data-testid="demo-account">
     <strong>Demo account:</strong> demo&#64;freshcart.dev / Freshcart123
-    <span class="d-block small">Use it to look around without registering.</span>
+    <span class="block text-[14px]">Use it to look around without registering.</span>
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="email">Email:</label>
     <input
       type="email"
       formControlName="email"
       id="email"
-      class="form-control"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
       />
 
     <!-- erros alret div -->
@@ -26,9 +26,7 @@
       (loginForm.get('email')?.touched ||
       loginForm.controls.email.value.length > 0)
       ) {
-      <div
-        class="text-danger"
-        >
+      <div class="text-[#dc3545]">
         @if (loginForm.get('email')?.getError('required')) {
           <p>
             -Email is Required
@@ -44,13 +42,13 @@
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="password">Password:</label>
     <input
       type="password"
       formControlName="password"
       id="password"
-      class="form-control"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
       />
 
     <!-- erros alret div -->
@@ -59,9 +57,7 @@
       (loginForm.get('password')?.touched ||
       loginForm.controls.password.value.length > 0)
       ) {
-      <div
-        class="text-danger"
-        >
+      <div class="text-[#dc3545]">
         @if (loginForm.get('password')?.getError('required')) {
           <p>
             -Password is Required
@@ -72,10 +68,10 @@
   </div>
 
   <!-- API Response -->
-  <p class="text-center text-danger">{{ serverErrorResponse }}</p>
+  <p class="text-center text-[#dc3545]">{{ serverErrorResponse }}</p>
 
   <button
-    class="btn btn-main ms-auto d-block"
+    class="ml-auto block rounded-[5px] border border-[#ccc] bg-brand px-[20px] py-[7px] text-white disabled:cursor-not-allowed disabled:bg-[#ccc] hover:bg-[#11bd11]"
     type="submit"
     [disabled]="loginForm.invalid || isLoading"
     >
