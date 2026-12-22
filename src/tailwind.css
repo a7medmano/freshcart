@@ -11,6 +11,7 @@
 @source "./app/components/home";
 @source "./app/components/products";
 @source "./app/layouts/main-layout";
+@source "./app/layouts/auth-layout";
 @import "tailwindcss/utilities.css" source(none);
 
 @theme {

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -10,5 +10,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     styleUrls: ['./auth-layout.component.scss']
 })
 export class AuthLayoutComponent {
+  /** Mobile menu state for the auth header. */
+  readonly menuOpen = signal(false);
+
 
 }

@@ -1,22 +1,32 @@
-<nav class="navbar navbar-expand-md navbar-light bg-light fixed-top">
-    <div class="container-fluid">
-      <a class="navbar-brand" routerLink="/home">
-        <img src="./assets/images/freshcart-logo.svg" alt="fresh cart logo"
-      /></a>
+<nav class="fixed inset-x-0 top-0 z-[1030] flex items-center bg-surface-alt py-[8px]">
+    <div class="flex min-h-[46px] w-full items-center justify-between px-[12px]">
+      <a class="block py-[5px] text-[20px] text-[rgba(0,0,0,0.9)]" routerLink="/home">
+        <img
+          class="h-[31px] w-[160px]"
+          src="./assets/images/freshcart-logo.svg"
+          alt="fresh cart logo"
+        />
+      </a>
+
       <button
-        class="navbar-toggler"
+        class="block rounded-[6px] border border-black/10 p-[8px] md:hidden"
         type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent"
-        aria-expanded="false"
         aria-label="Toggle navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
       >
-        <span class="navbar-toggler-icon"></span>
+        <span class="block h-[2px] w-[24px] bg-ink"></span>
+        <span class="mt-[4px] block h-[2px] w-[24px] bg-ink"></span>
+        <span class="mt-[4px] block h-[2px] w-[24px] bg-ink"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-          <li class="d-flex align-items-center justify-content-center gap-4">
+
+      <div
+        class="w-full flex-col md:flex md:flex-1 md:flex-row md:items-center"
+        [class.flex]="menuOpen()"
+        [class.hidden]="!menuOpen()"
+      >
+        <ul class="flex list-none flex-col md:mb-0 md:ml-auto md:flex-row md:items-center">
+          <li class="flex items-center justify-center gap-[16px]">
             <i class="fa fa-brands fa-instagram cursor-pointer"></i>
             <i class="fa fa-brands fa-facebook cursor-pointer"></i>
             <i class="fa fa-brands fa-tiktok cursor-pointer"></i>
@@ -26,7 +36,7 @@
           </li>
           <li class="text-center">
             <button
-              class="btn ms-2"
+              class="ml-[8px] rounded-[6px] border border-transparent px-[12px] py-[6px] text-[#212529]"
               routerLink="/login"
               routerLinkActive="active-link"
             >
@@ -35,7 +45,7 @@
           </li>
           <li class="text-center">
             <button
-              class="btn"
+              class="rounded-[6px] border border-transparent px-[12px] py-[6px] text-[#212529]"
               routerLink="/register"
               routerLinkActive="active-link"
             >
@@ -46,7 +56,6 @@
       </div>
     </div>
   </nav>
-  <div class="container py-5 my-5">
+  <div class="mx-auto w-full max-w-[540px] px-[12px] py-[48px] my-[48px] sm:max-w-[720px] md:max-w-[960px] lg:max-w-[1140px] xl:max-w-[1320px]">
     <router-outlet></router-outlet>
   </div>
-  
