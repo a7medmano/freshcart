@@ -1,14 +1,14 @@
 <form
-  class="w-75 mx-auto p-md-4 rounded-4 shadow"
+  class="mx-auto w-[75%] rounded-[16px] p-[24px] shadow-[0_8px_16px_rgba(0,0,0,0.15)]"
   [formGroup]="registerForm"
   (ngSubmit)="sendRegisterData()"
   >
   <h2>Register Now :</h2>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="name">Name:</label>
-    <input type="text" formControlName="name" id="name" class="form-control" />
+    <input type="text" formControlName="name" id="name" class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]" />
 
     <!-- erros alret div -->
     @if (
@@ -17,7 +17,7 @@
       registerForm.controls.name.value.length > 0)
       ) {
       <div
-        class="text-danger"
+        class="text-[#dc3545]"
         >
         @if (registerForm.get('name')?.getError('required')) {
           <p>
@@ -44,13 +44,13 @@
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="email">Email:</label>
     <input
       type="email"
       formControlName="email"
       id="email"
-      class="form-control"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
       />
 
     <!-- erros alret div -->
@@ -60,7 +60,7 @@
       registerForm.controls.email.value.length > 0)
       ) {
       <div
-        class="text-danger"
+        class="text-[#dc3545]"
         >
         @if (registerForm.get('email')?.getError('required')) {
           <p>
@@ -77,13 +77,13 @@
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="password">Password:</label>
     <input
       type="password"
       formControlName="password"
       id="password"
-      class="form-control"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
       />
 
     <!-- erros alret div -->
@@ -93,7 +93,7 @@
       registerForm.controls.password.value.length > 0)
       ) {
       <div
-        class="text-danger"
+        class="text-[#dc3545]"
         >
         @if (registerForm.get('password')?.getError('required')) {
           <p>
@@ -111,13 +111,13 @@
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="rePassword">Re-password:</label>
     <input
       type="password"
       formControlName="rePassword"
       id="rePassword"
-      class="form-control"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
       />
 
     <!-- erros alret div -->
@@ -127,7 +127,7 @@
       registerForm.controls.rePassword.value.length > 0)
       ) {
       <div
-        class="text-danger"
+        class="text-[#dc3545]"
         >
         @if (registerForm.get('rePassword')?.getError('notmatch')) {
           <p>
@@ -139,9 +139,9 @@
   </div>
 
   <!-- input -->
-  <div class="w-75 mx-auto mb-4">
+  <div class="mx-auto mb-[24px] w-[75%]">
     <label for="phone">Phone:</label>
-    <input type="tel" formControlName="phone" id="phone" class="form-control" />
+    <input type="tel" formControlName="phone" id="phone" class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] leading-[1.5] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]" />
 
     <!-- erros alret div -->
     @if (
@@ -150,7 +150,7 @@
       registerForm.controls.phone.value.length > 0)
       ) {
       <div
-        class="text-danger"
+        class="text-[#dc3545]"
         >
         @if (registerForm.get('phone')?.getError('required')) {
           <p>
@@ -167,10 +167,10 @@
   </div>
 
   <!-- API Response -->
-  <p class="text-center text-danger">{{ serverErrorResponse }}</p>
+  <p class="text-center text-[#dc3545]">{{ serverErrorResponse }}</p>
 
   <button
-    class="btn btn-main ms-auto d-block"
+    class="ml-auto block rounded-[5px] border border-[#ccc] bg-brand px-[20px] py-[7px] text-white hover:bg-[#11bd11] disabled:cursor-not-allowed disabled:bg-[#ccc]"
     [disabled]="registerForm.invalid"
     (click)="sendRegisterData()"
     >
