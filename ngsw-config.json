@@ -17,7 +17,7 @@
   "dataGroups": [
     {
       "name": "catalogue",
-      "urls": ["https://freshcart-api.onrender.com/api/v1/products*", "https://freshcart-api.onrender.com/api/v1/categories*", "https://freshcart-api.onrender.com/api/v1/brands*"],
+      "urls": ["https://freshcart-api-g4zc.onrender.com/api/v1/products*", "https://freshcart-api-g4zc.onrender.com/api/v1/categories*", "https://freshcart-api-g4zc.onrender.com/api/v1/brands*"],
       "cacheConfig": { "strategy": "freshness", "maxSize": 60, "maxAge": "1h", "timeout": "5s" }
     }
   ]
