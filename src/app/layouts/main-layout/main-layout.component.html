@@ -1,80 +1,106 @@
-<nav #mainNav class="fixed inset-x-0 top-0 z-50 flex items-center bg-surface-alt py-2">
-  <div class="flex w-full items-center justify-between px-3">
-    <a class="block py-[5px]" routerLink="/home">
-      <img
-        class="h-[31px] w-[160px]"
-        src="./assets/images/freshcart-logo.svg"
-        alt="fresh cart logo"
-      />
-    </a>
-
+<nav #mainNav class="navbar navbar-expand-md navbar-light bg-light fixed-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/home">
+      <img src="./assets/images/freshcart-logo.svg" alt="fresh cart logo"
+    /></a>
     <button
-      class="block rounded border border-black/10 p-2 md:hidden"
+      class="navbar-toggler"
       type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
       aria-label="Toggle navigation"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.set(!menuOpen())"
     >
-      <span class="block h-[2px] w-6 bg-ink"></span>
-      <span class="mt-1 block h-[2px] w-6 bg-ink"></span>
-      <span class="mt-1 block h-[2px] w-6 bg-ink"></span>
+      <span class="navbar-toggler-icon"></span>
     </button>
-
-    <div
-      class="w-full flex-col md:flex md:flex-1 md:flex-row md:items-center"
-      [class.flex]="menuOpen()"
-      [class.hidden]="!menuOpen()"
-      id="navbarSupportedContent"
-    >
-      <ul class="flex flex-col md:mb-0 md:flex-row md:items-center">
-        <li class="text-center">
-          <a class="block p-2 text-black/65" routerLink="/home" routerLinkActive="active-link" (click)="autoClose()">Home</a>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item text-center">
+          <a
+            class="nav-link"
+            routerLink="/home"
+            routerLinkActive="active-link"
+            (click)="autoClose()"
+            >Home</a
+          >
         </li>
-        <li class="text-center">
-          <a class="block p-2 text-black/65" routerLink="/products" routerLinkActive="active-link" (click)="autoClose()">Products</a>
+        <li class="nav-item text-center">
+          <a
+            class="nav-link"
+            routerLink="/products"
+            routerLinkActive="active-link"
+            (click)="autoClose()"
+            >Products</a
+          >
         </li>
-        <li class="text-center">
-          <a class="block p-2 text-black/65" routerLink="/categories" routerLinkActive="active-link" (click)="autoClose()">Categories</a>
+        <li class="nav-item text-center">
+          <a
+            class="nav-link"
+            routerLink="/categories"
+            routerLinkActive="active-link"
+            (click)="autoClose()"
+            >Categories</a
+          >
         </li>
-        <li class="text-center">
-          <a class="block p-2 text-black/65" routerLink="/brands" routerLinkActive="active-link" (click)="autoClose()">Brands</a>
+        <li class="nav-item text-center">
+          <a
+            class="nav-link"
+            routerLink="/brands"
+            routerLinkActive="active-link"
+            (click)="autoClose()"
+            >Brands</a
+          >
         </li>
         @if (signedIn()) {
-          <li class="text-center">
-            <a class="block p-2 text-black/65" routerLink="/allorders" routerLinkActive="active-link" (click)="autoClose()">Orders</a>
+          <li class="nav-item text-center">
+            <a
+              class="nav-link"
+              routerLink="/allorders"
+              routerLinkActive="active-link"
+              (click)="autoClose()"
+              >Orders</a
+            >
           </li>
         }
       </ul>
-
-      <ul class="flex flex-col md:mb-0 md:ml-auto md:flex-row md:items-center">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         @if (!signedIn()) {
-          <li class="flex items-center gap-2">
-            <a class="rounded-md border border-brand px-3 py-[6px] text-brand" routerLink="/login" data-testid="header-login">Login</a>
-            <a class="rounded-md bg-brand px-3 py-[6px] text-white" routerLink="/register" data-testid="header-register">Register</a>
+          <li class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-success" routerLink="/login" data-testid="header-login">Login</a>
+            <a class="btn btn-main" routerLink="/register" data-testid="header-register">Register</a>
           </li>
         }
         @if (signedIn()) {
-          <li class="flex items-center justify-center gap-4">
-            <a class="relative block p-2 text-black/65" routerLink="/wishList" (click)="autoClose()">
-              <i class="fa-solid fa-heart fs-3 text-brand"></i>
-              <span
-                data-testid="wishlist-count"
-                class="absolute end-0 top-0 rounded-md bg-red-600 px-1 font-sm font-bold text-white"
-                >{{ wishlist.count() }}</span
-              >
-            </a>
-            <a class="relative block p-2 text-black/65" routerLink="/cart" (click)="autoClose()">
-              <i class="fa-solid fa-cart-shopping fs-3 text-brand"></i>
-              <span
-                data-testid="cart-count"
-                class="absolute end-0 top-0 rounded-md bg-red-600 px-1 font-sm font-bold text-white"
-                >{{ cart.count() }}</span
-              >
-            </a>
-          </li>
-          <li class="text-center">
-            <button class="p-2" (click)="logOut()">LogOut</button>
-          </li>
+        <li class="d-flex align-items-center justify-content-center gap-4">
+          <a
+            class="nav-link position-relative"
+            routerLink="/wishList"
+            (click)="autoClose()"
+          >
+            <i class="fa-solid fa-heart text-main-color fs-3"></i>
+            <span
+              data-testid="wishlist-count"
+              class="bg-danger position-absolute end-0 top-0 font-sm rounded-2 px-1 text-white fw-bold"
+              >{{ wishlist.count() }}</span
+            >
+          </a>
+          <a
+            class="nav-link position-relative"
+            routerLink="/cart"
+            (click)="autoClose()"
+          >
+            <i class="fa-solid fa-cart-shopping text-main-color fs-3"></i>
+            <span
+              data-testid="cart-count"
+              class="bg-danger position-absolute end-0 top-0 font-sm rounded-2 px-1 text-white fw-bold"
+              >{{ cart.count() }}</span
+            >
+          </a>
+        </li>
+        <li class="text-center">
+          <button class="btn" (click)="logOut()">LogOut</button>
+        </li>
         }
       </ul>
     </div>
@@ -84,7 +110,7 @@
   <div
     role="status"
     data-testid="offline-banner"
-    class="fixed inset-x-0 bottom-0 z-50 bg-amber-500 py-2 text-center text-sm font-medium text-black"
+    class="tw:fixed tw:bottom-0 tw:inset-x-0 tw:z-50 tw:bg-amber-500 tw:text-black tw:text-center tw:py-2 tw:text-sm tw:font-medium"
   >
     You are offline. Showing saved content; changes will not go through until you reconnect.
   </div>
