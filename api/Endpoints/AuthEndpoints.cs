@@ -176,8 +176,12 @@ public static class AuthEndpoints
             // An unregistered address gets the same answer as a registered one that never
             // verified a code. A 404 here told an attacker which addresses have accounts,
             // which is exactly what verifyOtp stopped doing.
-            if (user is null) return HttpHelpers.Fail(400, "Verify the reset code before setting a new password");
-            if (user.ResetCode is null || user.ResetCodeExpiresAt is null || user.ResetCodeExpiresAt < DateTime.UtcNow)
+            // Both answers below must be identical for an address that has an account and one
+            // that does not: the first version of this fix returned "the code has expired" for a
+            // real account and "verify the code" for a stranger, which still told them apart.
+            if (user is null || user.ResetCode is null || user.ResetCodeExpiresAt is null)
+                return HttpHelpers.Fail(400, "Verify the reset code before setting a new password");
+            if (user.ResetCodeExpiresAt < DateTime.UtcNow)
                 return HttpHelpers.Fail(400, "Start the reset again: the code has expired");
             // An email address on its own must never be enough: the code has to have been checked
             // through verifyResetCode first, and that proof is good for a single reset.
