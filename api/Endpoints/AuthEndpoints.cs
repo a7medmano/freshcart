@@ -21,7 +21,7 @@ public static class AuthEndpoints
 
     public static void MapAuthEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/v1/auth").WithTags("Auth").RequireRateLimiting("auth");
 
         group.MapPost("/signup", async (SignupRequest body, AppDbContext db, PasswordHasher hasher, TokenService tokens,
             OtpService otp, IEmailSender mailer, JwtOptions jwtOptions) =>

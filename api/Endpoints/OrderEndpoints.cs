@@ -12,7 +12,7 @@ public static class OrderEndpoints
 {
     public static void MapOrderEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/v1/orders").WithTags("Orders").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/orders").WithTags("Orders").RequireAuthorization().RequireRateLimiting("write");
 
         group.MapPost("/{cartId}", async (string cartId, CreateOrderRequest body, HttpRequest request, HttpContext http, AppDbContext db) =>
         {
