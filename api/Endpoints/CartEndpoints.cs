@@ -30,7 +30,7 @@ public static class CartEndpoints
 
     public static void MapCartEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/v2/cart").WithTags("Cart").RequireAuthorization();
+        var group = app.MapGroup("/api/v2/cart").WithTags("Cart").RequireAuthorization().RequireRateLimiting("write");
 
         group.MapGet("", async (HttpRequest request, HttpContext http, AppDbContext db) =>
         {

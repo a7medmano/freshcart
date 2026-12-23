@@ -9,7 +9,7 @@ public static class WishlistEndpoints
 {
     public static void MapWishlistEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/v1/wishlist").WithTags("Wishlist").RequireAuthorization();
+        var group = app.MapGroup("/api/v1/wishlist").WithTags("Wishlist").RequireAuthorization().RequireRateLimiting("write");
 
         group.MapGet("", async (HttpRequest request, HttpContext http, AppDbContext db) =>
         {

@@ -2,7 +2,10 @@
   <div class="row">
     @for (item of allCategoriesResponse; track item) {
       <div class="col-md-3 gy-4">
-        <div class="card" (click)="getSubCatDetails(item._id, item.name)">
+        <div class="card" role="button" tabindex="0"
+             (click)="getSubCatDetails(item._id, item.name)"
+             (keydown.enter)="getSubCatDetails(item._id, item.name)"
+             (keydown.space)="getSubCatDetails(item._id, item.name); $event.preventDefault()">
           <img
             [src]="item.image"
             height="300"

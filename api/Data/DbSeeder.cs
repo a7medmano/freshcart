@@ -9,7 +9,6 @@ namespace FreshCart.Api.Data;
 public static class DbSeeder
 {
     public const string DemoEmail = "demo@freshcart.dev";
-    public const string DemoPassword = "Freshcart123";
 
     private record SeedFile(List<SeedCategory> Categories, List<SeedBrand> Brands, List<SeedProduct> Products);
     private record SeedCategory(string _id, string name, string slug, string? image);
@@ -41,22 +40,41 @@ public static class DbSeeder
             }
         }
 
-        // A ready-to-use demo account, so anyone opening the deployed app can sign in without registering.
-        if (!await db.Users.AnyAsync(u => u.Email == DemoEmail))
+        // A ready-to-use demo account, so anyone opening the deployed app can sign in without
+        // registering. Its password comes from DEMO_PASSWORD: with the variable missing the account
+        // is left alone rather than given a password anyone can read in this file.
+        var demoPassword = Environment.GetEnvironmentVariable("DEMO_PASSWORD");
+        if (string.IsNullOrWhiteSpace(demoPassword))
+        {
+            logger.LogInformation(
+                "Demo account {Email} not seeded: DEMO_PASSWORD is not set in this environment.", DemoEmail);
+        }
+        else
         {
             var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
-            db.Users.Add(new User
+            var demo = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoEmail);
+            if (demo is null)
             {
-                Name = "Demo User",
-                Email = DemoEmail,
-                PasswordHash = hasher.Hash(DemoPassword),
-                Phone = "01000000000",
-                Role = "user",
-                EmailConfirmed = true,
-                TwoFactorEnabled = false
-            });
-            await db.SaveChangesAsync();
-            logger.LogInformation("Seeded demo account {Email}", DemoEmail);
+                db.Users.Add(new User
+                {
+                    Name = "Demo User",
+                    Email = DemoEmail,
+                    PasswordHash = hasher.Hash(demoPassword),
+                    Phone = "01000000000",
+                    Role = "user",
+                    EmailConfirmed = true,
+                    TwoFactorEnabled = false
+                });
+                await db.SaveChangesAsync();
+                logger.LogInformation("Seeded demo account {Email}", DemoEmail);
+            }
+            else if (!hasher.Verify(demoPassword, demo.PasswordHash))
+            {
+                // The variable changed, so rotate the stored password instead of leaving the old one.
+                demo.PasswordHash = hasher.Hash(demoPassword);
+                await db.SaveChangesAsync();
+                logger.LogInformation("Rotated the demo account password for {Email}", DemoEmail);
+            }
         }
 
         if (await db.Products.AnyAsync())

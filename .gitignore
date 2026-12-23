@@ -50,3 +50,5 @@ api/obj/
 api/*.db
 api/*.db-shm
 api/*.db-wal
+.vercel
+.env*

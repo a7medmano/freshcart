@@ -3,6 +3,9 @@ using FreshCart.Api.Data;
 using FreshCart.Api.Endpoints;
 using FreshCart.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -60,8 +63,47 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Only the deployed front ends may call this API from a browser. CORS_ORIGINS replaces the list.
+var corsOrigins = (Environment.GetEnvironmentVariable("CORS_ORIGINS")
+                   ?? builder.Configuration["Cors:Origins"]
+                   ?? "https://freshcart-ng.vercel.app,https://freshcart-ahmed.vercel.app,http://localhost:4200")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
+
+// Remembers which password resets passed the code check, for the short window before the new password is set.
+builder.Services.AddMemoryCache();
+
+// Render sits in front of the app, so the client address arrives in X-Forwarded-For; without
+// this the limiter below would see one address for every visitor and throttle them together.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        ClientAddress(context), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+    options.AddPolicy("write", context => RateLimitPartition.GetFixedWindowLimiter(
+        ClientAddress(context), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 120,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+});
+
+static string ClientAddress(HttpContext context) =>
+    context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -95,20 +137,40 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-app.UseCors();
-app.UseStaticFiles();
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+// Response headers every browser should see on every answer. The API returns JSON, so the
+// content policy can be strict; Swagger UI only runs in development and is not affected.
+app.Use(async (context, next) =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "FreshCart API v1");
-    options.RoutePrefix = "swagger";
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    if (!app.Environment.IsDevelopment())
+        headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    await next();
 });
+
+app.UseForwardedHeaders();
+app.UseCors();
+app.UseRateLimiter();
+app.UseStaticFiles();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "FreshCart API v1");
+        options.RoutePrefix = "swagger";
+    });
+}
 app.UseAuthentication();
 app.UseAuthorization();
 
 await DbSeeder.InitialiseAsync(app.Services, app.Logger);
 
-app.MapGet("/", () => Results.Redirect("/swagger"));
+if (app.Environment.IsDevelopment())
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapGet("/api/health", async (AppDbContext db) =>
 {
     var products = await db.Products.CountAsync();
