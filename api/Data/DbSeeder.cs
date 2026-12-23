@@ -29,7 +29,29 @@ public static class DbSeeder
         {
             try
             {
-                await db.Database.EnsureCreatedAsync();
+                // Postgres runs the migrations in this repo, so a schema change reaches production by
+                // deploying rather than by someone running DDL by hand. SQLite (local runs) keeps
+                // EnsureCreated, and MIGRATE_ON_STARTUP=false turns the migration path off entirely.
+                var useMigrations = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DATABASE_URL"))
+                    && !string.Equals(Environment.GetEnvironmentVariable("MIGRATE_ON_STARTUP"), "false", StringComparison.OrdinalIgnoreCase);
+                if (useMigrations)
+                {
+                    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+                    if (pending.Count == 0)
+                    {
+                        logger.LogInformation("Schema is up to date; no migrations to apply.");
+                    }
+                    else
+                    {
+                        logger.LogInformation("Applying {Count} migration(s): {Migrations}", pending.Count, string.Join(", ", pending));
+                        await db.Database.MigrateAsync();
+                        logger.LogInformation("Migrations applied.");
+                    }
+                }
+                else
+                {
+                    await db.Database.EnsureCreatedAsync();
+                }
                 break;
             }
             catch (Exception ex)
