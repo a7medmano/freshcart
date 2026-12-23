@@ -32,20 +32,24 @@ public static class DbSeeder
                 // Postgres runs the migrations in this repo, so a schema change reaches production by
                 // deploying rather than by someone running DDL by hand. SQLite (local runs) keeps
                 // EnsureCreated, and MIGRATE_ON_STARTUP=false turns the migration path off entirely.
-                var useMigrations = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DATABASE_URL"))
-                    && !string.Equals(Environment.GetEnvironmentVariable("MIGRATE_ON_STARTUP"), "false", StringComparison.OrdinalIgnoreCase);
-                if (useMigrations)
+                var onPostgres = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DATABASE_URL"));
+                if (onPostgres)
                 {
+                    // Applying migrations inside the web process crashed the container (exit 139,
+                    // SIGSEGV) the first time it had one to apply, so the default is to report and
+                    // do nothing: migrations are applied out of process before the instance starts.
+                    // Set MIGRATE_ON_STARTUP=true only if that crash has been understood.
                     var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
-                    if (pending.Count == 0)
-                    {
-                        logger.LogInformation("Schema is up to date; no migrations to apply.");
-                    }
+                    if (pending.Count > 0)
+                        logger.LogWarning("Pending migrations: {Migrations}. Apply them out of process (dotnet ef database update); MIGRATE_ON_STARTUP is off.",
+                            string.Join(", ", pending));
                     else
+                        logger.LogInformation("Schema is up to date; no migrations to apply.");
+
+                    if (string.Equals(Environment.GetEnvironmentVariable("MIGRATE_ON_STARTUP"), "true", StringComparison.OrdinalIgnoreCase))
                     {
-                        logger.LogInformation("Applying {Count} migration(s): {Migrations}", pending.Count, string.Join(", ", pending));
+                        logger.LogInformation("MIGRATE_ON_STARTUP=true: applying {Count} migration(s).", pending.Count);
                         await db.Database.MigrateAsync();
-                        logger.LogInformation("Migrations applied.");
                     }
                 }
                 else
