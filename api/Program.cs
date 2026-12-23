@@ -97,6 +97,16 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0
         }));
+    // A single ceiling for the whole auth surface. The address a caller reports cannot be trusted
+    // on this host, so the per-address buckets above are best-effort; this one bounds total traffic
+    // no matter what the caller sends.
+    options.AddPolicy("auth-ceiling", context => RateLimitPartition.GetFixedWindowLimiter(
+        "auth-ceiling", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 240,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
     options.AddPolicy("write", context => RateLimitPartition.GetFixedWindowLimiter(
         ClientAddress(context), _ => new FixedWindowRateLimiterOptions
         {

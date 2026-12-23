@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FreshCart.Api.Data;
 using FreshCart.Api.Models;
 using FreshCart.Api.Services;
@@ -21,7 +22,10 @@ public static class AuthEndpoints
 
     public static void MapAuthEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/v1/auth").WithTags("Auth").RequireRateLimiting("auth");
+        // Two layers: a best-effort per-address bucket, and a single ceiling that bounds the whole
+        // auth surface whatever address the caller claims.
+        var group = app.MapGroup("/api/v1/auth").WithTags("Auth")
+            .RequireRateLimiting("auth").RequireRateLimiting("auth-ceiling");
 
         group.MapPost("/signup", async (SignupRequest body, AppDbContext db, PasswordHasher hasher, TokenService tokens,
             OtpService otp, IEmailSender mailer, JwtOptions jwtOptions) =>
@@ -117,23 +121,38 @@ public static class AuthEndpoints
 
         // Password reset. There is no mail provider in this demo API, so the code is also returned
         // in the response and shown on the reset screen: the flow is complete, just not emailed.
-        group.MapPost("/forgotPasswords", async (ForgotPasswordRequest body, AppDbContext db, ILogger<Program> logger) =>
+        group.MapPost("/forgotPasswords", async (ForgotPasswordRequest body, AppDbContext db, IEmailSender mailer,
+            ILogger<Program> logger) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
-            // Deliberately no account lookup: the answer is identical for a registered address and an
-            // unknown one, so this endpoint cannot be used to enumerate accounts.
 
-            // There is no mail provider on this server, so a reset code could never reach the user.
-            // Say so plainly instead of pretending an email went out.
-            logger.LogInformation("Password reset requested for {Email} but email sending is not configured", email);
-            return Results.Json(new
+            // One answer for every caller: a registered address gets a code, an unknown one gets the
+            // same sentence. Nothing here says whether the address has an account.
+            var answer = new
             {
-                status = "unavailable",
-                message = "Password reset by email is not available on this server. Sign in with your password, or create a new account."
-            }, statusCode: 503);
+                status = "sent",
+                message = "If that address has an account here, a reset code is on its way. It expires in 15 minutes."
+            };
+
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user is null) return Results.Ok(answer);
+
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+            user.ResetCode = code;
+            user.ResetCodeExpiresAt = DateTime.UtcNow.AddMinutes(15);
+            await db.SaveChangesAsync();
+
+            // Off the request path: a slow mail server must not hold the response open.
+            _ = Task.Run(async () =>
+            {
+                try { await mailer.SendOtpAsync(user.Email, code, "reset"); }
+                catch (Exception ex) { logger.LogWarning(ex, "Could not send the reset code to {Email}", user.Email); }
+            });
+
+            return Results.Ok(answer);
         })
-        .WithSummary("Start a password reset")
-        .Produces(200).Produces(404);
+        .WithSummary("Start a password reset (one answer for every address)")
+        .Produces(200);
 
         group.MapPost("/verifyResetCode", async (VerifyResetCodeRequest body, AppDbContext db, IMemoryCache cache) =>
         {
