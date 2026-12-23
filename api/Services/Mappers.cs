@@ -93,6 +93,9 @@ public static class Mappers
             phone = o.ShippingPhone,
             city = o.ShippingCity
         },
+        subTotal = o.Subtotal,
+        shippingPrice = o.ShippingPrice,
+        taxPrice = o.TaxPrice,
         totalOrderPrice = o.TotalOrderPrice,
         paymentMethodType = o.PaymentMethodType,
         isPaid = o.IsPaid,

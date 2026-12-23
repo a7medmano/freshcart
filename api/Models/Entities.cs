@@ -89,6 +89,9 @@ public class Order
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string UserId { get; set; } = string.Empty;
     public decimal TotalOrderPrice { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal ShippingPrice { get; set; }
+    public decimal TaxPrice { get; set; }
     public string ShippingDetails { get; set; } = string.Empty;
     public string ShippingPhone { get; set; } = string.Empty;
     public string ShippingCity { get; set; } = string.Empty;

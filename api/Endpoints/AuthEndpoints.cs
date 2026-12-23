@@ -201,6 +201,11 @@ public static class AuthEndpoints
             if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
             if (string.IsNullOrWhiteSpace(body.code)) return HttpHelpers.Fail(400, "Enter the 6-digit code");
 
+            // Five wrong codes burn the code. Say so with a 429 instead of another anonymous 400, so the
+            // caller knows a new code is needed - and the correct code is refused too, because it is gone.
+            if (user.OtpAttempts >= OtpService.MaxAttempts || (user.OtpCodeHash is null && user.OtpExpiresAt is null && user.OtpAttempts > 0))
+                return HttpHelpers.Fail(429, "Too many wrong codes. Ask for a new code and try again.");
+
             var ok = otp.Verify(user, body.code!, body.purpose, jwtOptions.Key);
             await db.SaveChangesAsync();
             if (!ok) return HttpHelpers.Fail(400, "That code is wrong or has expired");
@@ -221,7 +226,8 @@ public static class AuthEndpoints
         .WithSummary("Confirm an email address or finish a two-step sign-in with a 6-digit code")
         .Produces(200).Produces(400).Produces(404);
 
-        group.MapPost("/resendOtp", async (ResendOtpRequest body, AppDbContext db, OtpService otp, IEmailSender mailer, JwtOptions jwtOptions) =>
+        group.MapPost("/resendOtp", async (ResendOtpRequest body, AppDbContext db, OtpService otp, IEmailSender mailer,
+            JwtOptions jwtOptions, ILogger<Program> mailerLog) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
@@ -232,7 +238,13 @@ public static class AuthEndpoints
             var issued = otp.Issue(user, purpose, jwtOptions.Key);
             if (!issued.Allowed) return HttpHelpers.Fail(429, issued.Error ?? "Too many codes requested");
             await db.SaveChangesAsync();
-            await mailer.SendOtpAsync(user.Email, issued.Code, purpose);
+
+            // Off the request path: a slow mail server must not leave the caller waiting on a spinner.
+            _ = Task.Run(async () =>
+            {
+                try { await mailer.SendOtpAsync(user.Email, issued.Code, purpose); }
+                catch (Exception ex) { mailerLog?.LogWarning(ex, "Could not send a {Purpose} code to {Email}", purpose, user.Email); }
+            });
 
             return Results.Ok(new
             {

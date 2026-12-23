@@ -27,6 +27,17 @@ public static class OrderEndpoints
                 string.IsNullOrWhiteSpace(address.phone) || string.IsNullOrWhiteSpace(address.city))
                 return HttpHelpers.Fail(400, "shippingAddress.details, phone and city are required");
 
+            // Refuse before writing anything: an order may never take units the shelf does not have.
+            var short_ = cart.Items
+                .Where(i => i.Product is null || i.Product.Quantity < i.Count)
+                .Select(i => i.Product?.Title ?? "A product in your cart")
+                .ToArray();
+            if (short_.Length > 0)
+                return HttpHelpers.Fail(409, $"Not enough stock for: {string.Join(", ", short_)}. Lower the quantity and try again.");
+
+            var subtotal = cart.Items.Sum(i => i.Price * i.Count);
+            var quote = Pricing.For(subtotal);
+
             var order = new Order
             {
                 UserId = userId,
@@ -35,7 +46,10 @@ public static class OrderEndpoints
                 ShippingCity = address.city!.Trim(),
                 PaymentMethodType = "cash",
                 IsPaid = false,
-                TotalOrderPrice = cart.Items.Sum(i => (i.Price) * i.Count)
+                Subtotal = quote.Subtotal,
+                ShippingPrice = quote.Shipping,
+                TaxPrice = quote.Tax,
+                TotalOrderPrice = quote.Total
             };
 
             foreach (var line in cart.Items)
