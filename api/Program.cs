@@ -83,7 +83,7 @@ builder.Services.AddProblemResponses();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
     // Trust exactly one hop: Render's own proxy appends the real client address, so the right-most
     // entry is the one to believe. Without this a caller can send its own X-Forwarded-For and get a

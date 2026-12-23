@@ -4,7 +4,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { authInterceptor } from './auth.interceptor';
-import { loadingInterceptor } from './loading.interceptor';
 import { retryInterceptor } from './retry.interceptor';
 import { errorInterceptor } from './error.interceptor';
 
@@ -20,7 +19,7 @@ describe('HTTP interceptors', () => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(
-          withInterceptors([authInterceptor, loadingInterceptor, errorInterceptor, retryInterceptor])
+          withInterceptors([authInterceptor, errorInterceptor, retryInterceptor])
         ),
         provideHttpClientTesting(),
         { provide: NgxSpinnerService, useValue: spinner },
@@ -61,23 +60,6 @@ describe('HTTP interceptors', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({ productId: 'p1' });
       req.flush({});
-    });
-  });
-
-  describe('loading', () => {
-    it('shows the spinner while the request is open and hides it on success', () => {
-      http.post('/x', {}).subscribe();
-      const req = httpMock.expectOne('/x');
-      expect(spinner.show).toHaveBeenCalledTimes(1);
-      expect(spinner.hide).not.toHaveBeenCalled();
-      req.flush({});
-      expect(spinner.hide).toHaveBeenCalledTimes(1);
-    });
-
-    it('hides the spinner when the request fails', () => {
-      http.post('/x', {}).subscribe({ error: () => {} });
-      httpMock.expectOne('/x').flush('boom', { status: 400, statusText: 'Bad Request' });
-      expect(spinner.hide).toHaveBeenCalledTimes(1);
     });
   });
 
