@@ -97,18 +97,22 @@ var app = builder.Build();
 
 app.UseCors();
 app.UseStaticFiles();
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+if (app.Environment.IsDevelopment())
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "FreshCart API v1");
-    options.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "FreshCart API v1");
+        options.RoutePrefix = "swagger";
+    });
+}
 app.UseAuthentication();
 app.UseAuthorization();
 
 await DbSeeder.InitialiseAsync(app.Services, app.Logger);
 
-app.MapGet("/", () => Results.Redirect("/swagger"));
+if (app.Environment.IsDevelopment())
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapGet("/api/health", async (AppDbContext db) =>
 {
     var products = await db.Products.CountAsync();
