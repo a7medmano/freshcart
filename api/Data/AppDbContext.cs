@@ -29,6 +29,8 @@ public class AppDbContext : DbContext
         b.Entity<Cart>().HasIndex(c => c.UserId).IsUnique();
         b.Entity<CartItem>().HasIndex(ci => new { ci.CartId, ci.ProductId }).IsUnique();
         b.Entity<WishlistItem>().HasIndex(w => new { w.UserId, w.ProductId }).IsUnique();
+        // Order history reads one user's orders newest first; this is the index that serves it.
+        b.Entity<Order>().HasIndex(o => new { o.UserId, o.CreatedAt });
 
         // SQLite has no real decimal type, so money is stored as a double there.
         // Postgres keeps numeric/decimal exactly, which is what production runs on.
