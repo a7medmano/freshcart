@@ -3,8 +3,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ProductService } from './product.service';
 import { Product } from '../interfaces/product';
+import { environment } from '../../environments/environment';
 
-const base = 'https://ecommerce.routemisr.com';
+// The service builds its URLs from the environment, which is empty in development so requests go
+// through the dev proxy. Hard-coding the production host here made these two tests fail the moment
+// that changed, so the expectation is derived from the same value the service reads.
+const base = environment.apiBaseUrl;
 
 function product(id: string, title: string): Product {
   return { _id: id, title } as Product;
