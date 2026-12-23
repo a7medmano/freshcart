@@ -2,3 +2,12 @@ nav{
     transition: padding 1s;
 }
 
+
+/* At 768 the row (logo, five links, search, wishlist, cart, LogOut) is wider than
+   the bar, so LogOut was clipped off the right edge. Everything shrinks a little
+   between md and lg instead, which keeps the bar one line and the height unchanged. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  nav img { width: 118px; height: 24px; }
+  nav ul a, nav ul button { padding: 6px 4px; font-size: 14px; }
+  nav .fs-3 { font-size: 18px; }
+}
