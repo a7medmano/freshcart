@@ -4,7 +4,7 @@
   <owl-carousel-o [options]="customOptions">
     @for (category of allCategoriesResponse; track category) {
       <ng-template carouselSlide>
-        <img [src]="category.image" height="200" />
+        <img [src]="category.image" height="200" [alt]="category.name" />
         <p class="text-center">{{ category.slug | uppercase }}</p>
       </ng-template>
     }
