@@ -36,12 +36,15 @@ export class RegisterComponent {
       this._AuthService.register(userData).subscribe({
         next:(response)=>{
           this.isLoading=false
-          // Signup returns a token directly: no email step, straight into the shop.
+          // Sign-up answers the same way for a new and an existing address, so it hands back no
+          // token: the next step is signing in with the email and password just chosen.
           if (response?.token) {
             localStorage.setItem('token', response.token)
             this._AuthService.saveTokenGlobal()
+            this._Router.navigate(['/home'])
+            return
           }
-          this._Router.navigate(['/home'])
+          this._Router.navigate(['/login'], { queryParams: { registered: '1' } })
         }
         ,error:(err)=>{
           this.isLoading=false

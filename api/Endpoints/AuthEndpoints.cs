@@ -36,33 +36,34 @@ public static class AuthEndpoints
             if (!string.IsNullOrEmpty(body.rePassword) && body.rePassword != password)
                 return HttpHelpers.Fail(400, "Passwords do not match");
 
-            if (await db.Users.AnyAsync(u => u.Email == email))
-                return HttpHelpers.Fail(409, "This email is already registered");
-
-            var user = new User
+            // The answer is the same whether or not the address is already registered, so sign-up
+            // cannot be used to find out who has an account here. The account is created (or left
+            // alone) and the caller signs in with the password it just chose.
+            if (!await db.Users.AnyAsync(u => u.Email == email))
             {
-                Name = name,
-                Email = email,
-                PasswordHash = hasher.Hash(password),
-                Phone = body.phone?.Trim(),
-                EmailConfirmed = true
-            };
-            db.Users.Add(user);
-            await db.SaveChangesAsync();
+                db.Users.Add(new User
+                {
+                    Name = name,
+                    Email = email,
+                    PasswordHash = hasher.Hash(password),
+                    Phone = body.phone?.Trim(),
+                    EmailConfirmed = true
+                });
+                await db.SaveChangesAsync();
+            }
 
-            // No email verification step: the account is usable the moment it is created.
             return Results.Json(new
             {
-                message = "success",
-                token = tokens.CreateToken(user),
-                user = new { name = user.Name, email = user.Email, role = user.Role }
-            }, statusCode: 201);
+                status = "created",
+                message = "Your account is ready. Sign in with the email and password you just chose."
+            }, statusCode: 202);
         })
         .WithSummary("Register a new account")
         .Produces(201).Produces(400).Produces(409);
 
         group.MapPost("/signin", async (SigninRequest body, AppDbContext db, PasswordHasher hasher, TokenService tokens,
-            OtpService otp, IEmailSender mailer, JwtOptions jwtOptions, IMemoryCache cache) =>
+            OtpService otp, IEmailSender mailer, JwtOptions jwtOptions, IMemoryCache cache,
+            ILogger<Program> mailerLog) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var password = body.password ?? string.Empty;
@@ -88,8 +89,13 @@ public static class AuthEndpoints
                 var issued = otp.Issue(user, "login", jwtOptions.Key);
                 if (!issued.Allowed) return HttpHelpers.Fail(429, issued.Error ?? "Too many codes requested");
                 await db.SaveChangesAsync();
-                // The code goes out by email only; it is never returned to the caller.
-                await mailer.SendOtpAsync(user.Email, issued.Code, "login");
+                // The code goes out by email only; it is never returned to the caller. The send runs
+                // off the request path: a slow or unreachable SMTP host must not hang the sign-in.
+                _ = Task.Run(async () =>
+                {
+                    try { await mailer.SendOtpAsync(user.Email, issued.Code, "login"); }
+                    catch (Exception ex) { mailerLog?.LogWarning(ex, "Could not send the sign-in code to {Email}", user.Email); }
+                });
 
                 return Results.Ok(new
                 {
@@ -114,8 +120,8 @@ public static class AuthEndpoints
         group.MapPost("/forgotPasswords", async (ForgotPasswordRequest body, AppDbContext db, ILogger<Program> logger) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
+            // Deliberately no account lookup: the answer is identical for a registered address and an
+            // unknown one, so this endpoint cannot be used to enumerate accounts.
 
             // There is no mail provider on this server, so a reset code could never reach the user.
             // Say so plainly instead of pretending an email went out.
@@ -200,7 +206,8 @@ public static class AuthEndpoints
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
+            // Same answer for an unknown address: asking for a code must not reveal who is registered.
+            if (user is null) return Results.Ok(new { status = "success", message = "A new code is on its way" });
 
             var purpose = body.purpose == "login" ? "login" : "signup";
             var issued = otp.Issue(user, purpose, jwtOptions.Key);
