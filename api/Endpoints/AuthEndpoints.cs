@@ -173,7 +173,10 @@ public static class AuthEndpoints
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
+            // An unregistered address gets the same answer as a registered one that never
+            // verified a code. A 404 here told an attacker which addresses have accounts,
+            // which is exactly what verifyOtp stopped doing.
+            if (user is null) return HttpHelpers.Fail(400, "Verify the reset code before setting a new password");
             if (user.ResetCode is null || user.ResetCodeExpiresAt is null || user.ResetCodeExpiresAt < DateTime.UtcNow)
                 return HttpHelpers.Fail(400, "Start the reset again: the code has expired");
             // An email address on its own must never be enough: the code has to have been checked
@@ -192,7 +195,7 @@ public static class AuthEndpoints
             return Results.Ok(new { message = "success", token = tokens.CreateToken(user) });
         })
         .WithSummary("Set a new password with a verified code")
-        .Produces(200).Produces(400).Produces(404);
+        .Produces(200).Produces(400);
 
         group.MapPost("/verifyOtp", async (VerifyOtpRequest body, AppDbContext db, OtpService otp, TokenService tokens, JwtOptions jwtOptions) =>
         {
