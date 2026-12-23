@@ -60,8 +60,13 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Only the deployed front ends may call this API from a browser. CORS_ORIGINS replaces the list.
+var corsOrigins = (Environment.GetEnvironmentVariable("CORS_ORIGINS")
+                   ?? builder.Configuration["Cors:Origins"]
+                   ?? "https://freshcart-ng.vercel.app,https://freshcart-ahmed.vercel.app,http://localhost:4200")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+    policy.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
