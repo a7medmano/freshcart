@@ -20,6 +20,8 @@ export class ProductsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly pageSize = 40;
+  /** Twelve cards is one screenful of the grid at md and up. */
+  readonly skeletonCards = Array.from({ length: 12 }, (_, i) => i);
   readonly currentPage = signal(1);
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly sortOptions: { value: SortKey; label: string }[] = [

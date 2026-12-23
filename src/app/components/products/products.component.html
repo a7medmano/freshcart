@@ -37,6 +37,20 @@
   </div>
 
   <div class="row">
+    @if (catalogue.loading() && !catalogue.loaded()) {
+      <!-- The card shape the grid is about to hold, so the page never looks empty while the API wakes. -->
+      @for (placeholder of skeletonCards; track placeholder) {
+        <div class="col-md-2 gy-2" aria-hidden="true">
+          <div class="product-skeleton p-[8px]">
+            <div class="sk-img skeleton-block"></div>
+            <div class="skeleton-block sk-line mt-[10px] w-[70%]"></div>
+            <div class="skeleton-block sk-line mt-[6px] w-[90%]"></div>
+            <div class="skeleton-block sk-line mt-[6px] w-[45%]"></div>
+          </div>
+        </div>
+      }
+      <p class="visually-hidden" role="status">Loading products…</p>
+    }
     @for (
       product of catalogue.filtered()
         | paginate : { id: 'pages', itemsPerPage: pageSize, currentPage: currentPage() };
