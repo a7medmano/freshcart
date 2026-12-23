@@ -8,6 +8,8 @@ describe('WishlistStore', () => {
   let api: jasmine.SpyObj<WishlishService>;
 
   beforeEach(() => {
+    // `add()` refuses to work without a signed-in user, so these specs start signed in.
+    localStorage.setItem('token', 'test-token');
     api = jasmine.createSpyObj<WishlishService>('WishlishService', ['getUserWishList', 'addToWishList', 'removeFromWishList']);
     TestBed.configureTestingModule({
       providers: [
