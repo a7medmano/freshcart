@@ -68,6 +68,9 @@ var corsOrigins = (Environment.GetEnvironmentVariable("CORS_ORIGINS")
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 
+// Remembers which password resets passed the code check, for the short window before the new password is set.
+builder.Services.AddMemoryCache();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

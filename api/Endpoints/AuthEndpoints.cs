@@ -2,6 +2,7 @@ using FreshCart.Api.Data;
 using FreshCart.Api.Models;
 using FreshCart.Api.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace FreshCart.Api.Endpoints;
 
@@ -16,6 +17,8 @@ public record TwoFactorRequest(bool? enabled);
 
 public static class AuthEndpoints
 {
+    private static string ResetVerifiedKey(string userId) => $"reset-verified:{userId}";
+
     public static void MapAuthEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/v1/auth").WithTags("Auth");
@@ -98,25 +101,32 @@ public static class AuthEndpoints
         .WithSummary("Start a password reset")
         .Produces(200).Produces(404);
 
-        group.MapPost("/verifyResetCode", async (VerifyResetCodeRequest body, AppDbContext db) =>
+        group.MapPost("/verifyResetCode", async (VerifyResetCodeRequest body, AppDbContext db, IMemoryCache cache) =>
         {
             var code = body.resetCode?.Trim() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.ResetCode == code);
             if (user is null || user.ResetCodeExpiresAt is null || user.ResetCodeExpiresAt < DateTime.UtcNow)
                 return HttpHelpers.Fail(400, "That reset code is not valid or has expired");
 
+            // The code is proved here, so the reset that follows can trust it for a few minutes.
+            cache.Set(ResetVerifiedKey(user.Id), true, TimeSpan.FromMinutes(15));
             return Results.Ok(new { status = "success", message = "Code verified" });
         })
         .WithSummary("Check a reset code")
         .Produces(200).Produces(400);
 
-        group.MapPut("/resetPassword", async (ResetPasswordRequest body, AppDbContext db, PasswordHasher hasher, TokenService tokens) =>
+        group.MapPut("/resetPassword", async (ResetPasswordRequest body, AppDbContext db, PasswordHasher hasher,
+            TokenService tokens, IMemoryCache cache) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
             if (user.ResetCode is null || user.ResetCodeExpiresAt is null || user.ResetCodeExpiresAt < DateTime.UtcNow)
                 return HttpHelpers.Fail(400, "Start the reset again: the code has expired");
+            // An email address on its own must never be enough: the code has to have been checked
+            // through verifyResetCode first, and that proof is good for a single reset.
+            if (!cache.TryGetValue(ResetVerifiedKey(user.Id), out _))
+                return HttpHelpers.Fail(400, "Verify the reset code before setting a new password");
             if ((body.newPassword ?? string.Empty).Length < 6)
                 return HttpHelpers.Fail(400, "Password must be at least 6 characters");
 
@@ -124,6 +134,7 @@ public static class AuthEndpoints
             user.ResetCode = null;
             user.ResetCodeExpiresAt = null;
             await db.SaveChangesAsync();
+            cache.Remove(ResetVerifiedKey(user.Id));
 
             return Results.Ok(new { message = "success", token = tokens.CreateToken(user) });
         })
