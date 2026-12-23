@@ -1,4 +1,11 @@
 <section>
+  @if (loading) {
+    <p class="text-center py-5">Loading your orders…</p>
+  } @else if (failed) {
+    <p class="text-center py-5">Your orders could not be loaded. Check your connection and try again.</p>
+  } @else if (userOrders.length === 0) {
+    <p class="text-center py-5">You have not placed an order yet.</p>
+  }
   @for (order of userOrders; track order) {
     <div class="mb-[16px] border-b border-[#dee2e6]">
       <div>

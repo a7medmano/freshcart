@@ -1,4 +1,11 @@
 <section>
+  @if (loading) {
+    <p class="text-center py-5">Loading categories…</p>
+  } @else if (failed) {
+    <p class="text-center py-5">Categories could not be loaded. Check your connection and try again.</p>
+  } @else if (allCategoriesResponse.length === 0) {
+    <p class="text-center py-5">No categories yet.</p>
+  }
   <div class="row">
     @for (item of allCategoriesResponse; track item) {
       <div class="col-md-3 gy-4">

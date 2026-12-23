@@ -14,11 +14,18 @@ export class CategoriesComponent implements OnInit {
 
   allCategoriesResponse: any[] = [];
   subCategory: any;
+  loading = true;
+  failed = false;
 
   ngOnInit(): void {
     this._GetCategoryService.getAllCategories().subscribe({
       next: (response) => {
-        this.allCategoriesResponse = response.data;
+        this.allCategoriesResponse = response?.data ?? [];
+        this.loading = false;
+      },
+      error: () => {
+        this.failed = true;
+        this.loading = false;
       },
     });
   }

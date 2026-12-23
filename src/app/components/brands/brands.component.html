@@ -1,4 +1,11 @@
 <section>
+  @if (loading) {
+    <p class="text-center py-5">Loading brands…</p>
+  } @else if (failed) {
+    <p class="text-center py-5">Brands could not be loaded. Check your connection and try again.</p>
+  } @else if (allBrands.length === 0) {
+    <p class="text-center py-5">No brands yet.</p>
+  }
   <div class="row">
     @for (brand of allBrands; track brand) {
       <div id="mainDiv" class="col-md-3">

@@ -17,6 +17,8 @@ export class AllordersComponent implements OnInit {
   userID:string = ''
 
   userOrders:any[]=[]
+  loading = true
+  failed = false
 
   ngOnInit(): void {
     if (localStorage.getItem("token") !== null) {
@@ -27,7 +29,12 @@ export class AllordersComponent implements OnInit {
 
     this._CartService.getUserOrders(this.userID).subscribe({
       next:(response)=>{
-        this.userOrders = response
+        this.userOrders = Array.isArray(response) ? response : (response?.data ?? [])
+        this.loading = false
+      },
+      error:()=>{
+        this.failed = true
+        this.loading = false
       }
     })
 

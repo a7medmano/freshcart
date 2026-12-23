@@ -13,15 +13,20 @@ export class BrandsComponent implements OnInit{
   constructor(private _BrandsService:BrandsService){}
 
   allBrands:any[]=[]
+  loading = true
+  failed = false
 
   ngOnInit(): void {
     this._BrandsService.getAllBrands().subscribe({
       next:(response)=>{
-        this.allBrands = response.data
-        
+        this.allBrands = response?.data ?? []
+        this.loading = false
+      },
+      error:()=>{
+        this.failed = true
+        this.loading = false
       }
     })
-    
   }
 
 }
