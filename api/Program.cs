@@ -1,6 +1,7 @@
 using System.Text;
 using FreshCart.Api.Data;
 using FreshCart.Api.Endpoints;
+using FreshCart.Api.Infrastructure;
 using FreshCart.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -73,6 +74,9 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 
 // Remembers which password resets passed the code check, for the short window before the new password is set.
 builder.Services.AddMemoryCache();
+
+// Problem documents for every failure, including the ones no endpoint writes by hand.
+builder.Services.AddProblemResponses();
 
 // Render sits in front of the app, so the client address arrives in X-Forwarded-For; without
 // this the limiter below would see one address for every visitor and throttle them together.
@@ -151,6 +155,11 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// First in the pipeline: HEAD behaves like GET, control characters are refused, and every failure
+// leaves as a problem document. UseRouting is called explicitly so those run before route matching.
+app.UseProblemResponses();
+app.UseRouting();
+
 // Response headers every browser should see on every answer. The API returns JSON, so the
 // content policy can be strict; Swagger UI only runs in development and is not affected.
 app.Use(async (context, next) =>
@@ -202,5 +211,13 @@ app.MapProductEndpoints();
 app.MapCartEndpoints();
 app.MapOrderEndpoints();
 app.MapWishlistEndpoints();
+
+// Unknown routes answer with a problem document too, so a client never has to parse an empty body.
+app.MapFallback((HttpContext ctx) => Results.Problem(
+    title: "Not found",
+    detail: $"No endpoint matches {ctx.Request.Method} {ctx.Request.Path}.",
+    statusCode: StatusCodes.Status404NotFound,
+    instance: ctx.Request.Path,
+    extensions: new Dictionary<string, object?> { ["traceId"] = ctx.TraceIdentifier }));
 
 app.Run();

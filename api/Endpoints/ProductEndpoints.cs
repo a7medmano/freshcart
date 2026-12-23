@@ -81,7 +81,8 @@ public static class ProductEndpoints
 
         app.MapGet("/api/v1/categories", async (HttpRequest request, AppDbContext db) =>
         {
-            var categories = await db.Categories.OrderBy(c => c.Name).ToListAsync();
+            // Top level only: a category's children are listed by the subcategories route.
+            var categories = await db.Categories.Where(c => c.ParentId == null).OrderBy(c => c.Name).ToListAsync();
             var baseUrl = request.BaseUrl();
             return Results.Ok(new
             {
@@ -92,6 +93,25 @@ public static class ProductEndpoints
         .WithTags("Catalogue")
         .WithSummary("All categories")
         .Produces(200);
+
+    app.MapGet("/api/v1/categories/{id}/subcategories", async (string id, HttpRequest request, AppDbContext db) =>
+    {
+        var parent = await db.Categories.FirstOrDefaultAsync(c => c.Id == id || c.Slug == id.ToLower());
+        if (parent is null) return HttpHelpers.Fail(404, $"No category matches '{id}'.");
+        var children = await db.Categories
+            .Where(c => c.ParentId == parent.Id)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+        var baseUrl = request.BaseUrl();
+        return Results.Ok(new
+        {
+            results = children.Count,
+            data = children.Select(c => Mappers.CategoryDto(c, baseUrl)).ToArray()
+        });
+    })
+    .WithTags("Categories")
+    .WithSummary("The subcategories inside a category")
+    .Produces(200).Produces(404);
 
         app.MapGet("/api/v1/brands", async (HttpRequest request, AppDbContext db) =>
         {

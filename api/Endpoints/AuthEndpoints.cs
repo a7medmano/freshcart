@@ -198,8 +198,10 @@ public static class AuthEndpoints
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (user is null) return HttpHelpers.Fail(404, "No account is registered with this email");
+            // Same answer for an unknown address and a wrong code: this path must not tell anyone
+            // who is registered, and an unknown address is a validation failure, not a 404.
             if (string.IsNullOrWhiteSpace(body.code)) return HttpHelpers.Fail(400, "Enter the 6-digit code");
+            if (user is null) return HttpHelpers.Fail(400, "That code is wrong or has expired");
 
             // Five wrong codes burn the code. Say so with a 429 instead of another anonymous 400, so the
             // caller knows a new code is needed - and the correct code is refused too, because it is gone.
@@ -230,6 +232,9 @@ public static class AuthEndpoints
             JwtOptions jwtOptions, ILogger<Program> mailerLog) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
+            // No address, no code: saying one is on its way when nothing was sent is a lie.
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+                return HttpHelpers.Fail(400, "Enter the email address to send the code to");
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             // Same answer for an unknown address: asking for a code must not reveal who is registered.
             if (user is null) return Results.Ok(new { status = "success", message = "A new code is on its way" });

@@ -11,7 +11,7 @@ public static class DbSeeder
     public const string DemoEmail = "demo@freshcart.dev";
 
     private record SeedFile(List<SeedCategory> Categories, List<SeedBrand> Brands, List<SeedProduct> Products);
-    private record SeedCategory(string _id, string name, string slug, string? image);
+    private record SeedCategory(string _id, string name, string slug, string? image, List<string>? subcategories);
     private record SeedBrand(string _id, string name, string slug, string? image);
     private record SeedProduct(
         string id, string title, string slug, string description, int quantity, decimal price,
@@ -96,7 +96,22 @@ public static class DbSeeder
         if (seed is null) return;
 
         foreach (var c in seed.Categories)
+        {
             db.Categories.Add(new Category { Id = c._id, Name = c.name, Slug = c.slug, Image = c.image });
+            // The shop's category page lists a category's subcategories; they live here as children.
+            foreach (var sub in c.subcategories ?? new List<string>())
+            {
+                var slug = sub.ToLowerInvariant().Replace(' ', '-').Replace("'", string.Empty);
+                db.Categories.Add(new Category
+                {
+                    Id = $"{c._id}-{slug}",
+                    Name = sub,
+                    Slug = slug,
+                    Image = c.image,
+                    ParentId = c._id
+                });
+            }
+        }
 
         foreach (var b in seed.Brands)
             db.Brands.Add(new Brand { Id = b._id, Name = b.name, Slug = b.slug, Image = b.image });

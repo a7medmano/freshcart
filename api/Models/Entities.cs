@@ -28,6 +28,8 @@ public class Category
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
     public string? Image { get; set; }
+    /// <summary>Set on a subcategory: the category it belongs to.</summary>
+    public string? ParentId { get; set; }
     public List<Product> Products { get; set; } = new();
 }
 
