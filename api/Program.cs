@@ -103,6 +103,20 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// Response headers every browser should see on every answer. The API returns JSON, so the
+// content policy can be strict; Swagger UI only runs in development and is not affected.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    if (!app.Environment.IsDevelopment())
+        headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    await next();
+});
+
 app.UseCors();
 app.UseStaticFiles();
 if (app.Environment.IsDevelopment())
