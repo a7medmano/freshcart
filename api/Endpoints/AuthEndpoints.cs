@@ -62,14 +62,42 @@ public static class AuthEndpoints
         .Produces(201).Produces(400).Produces(409);
 
         group.MapPost("/signin", async (SigninRequest body, AppDbContext db, PasswordHasher hasher, TokenService tokens,
-            OtpService otp, IEmailSender mailer, JwtOptions jwtOptions) =>
+            OtpService otp, IEmailSender mailer, JwtOptions jwtOptions, IMemoryCache cache) =>
         {
             var email = body.email?.Trim().ToLowerInvariant() ?? string.Empty;
             var password = body.password ?? string.Empty;
 
+            // A per-account counter, so brute force is still stopped when the caller can spoof its address.
+            var attemptKey = $"signin-attempts:{email}";
+            var failedAttempts = cache.Get<int?>(attemptKey) ?? 0;
+            if (failedAttempts >= 10)
+                return HttpHelpers.Fail(429, "Too many sign-in attempts for this account. Try again in a few minutes.");
+
             var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user is null || !hasher.Verify(password, user.PasswordHash))
+            {
+                cache.Set(attemptKey, failedAttempts + 1, TimeSpan.FromMinutes(15));
                 return HttpHelpers.Fail(401, "Incorrect email or password");
+            }
+            cache.Remove(attemptKey);
+
+            // Two-step sign-in: the password alone never yields a token. The caller has to come back
+            // with the code from /verifyOtp, which is the only place the second step issues one.
+            if (user.TwoFactorEnabled)
+            {
+                var issued = otp.Issue(user, "login", jwtOptions.Key);
+                if (!issued.Allowed) return HttpHelpers.Fail(429, issued.Error ?? "Too many codes requested");
+                await db.SaveChangesAsync();
+                // The code goes out by email only; it is never returned to the caller.
+                await mailer.SendOtpAsync(user.Email, issued.Code, "login");
+
+                return Results.Ok(new
+                {
+                    status = "2fa_required",
+                    message = "Enter the 6-digit code we sent to your email",
+                    email = user.Email
+                });
+            }
 
             return Results.Ok(new
             {

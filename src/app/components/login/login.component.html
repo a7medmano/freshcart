@@ -10,6 +10,34 @@
     <span class="block text-[14px]">Use it to look around without registering.</span>
   </div>
 
+  <!-- second step: only shown when the account has two-factor on -->
+  @if (needsOtp) {
+  <div class="mx-auto mb-[24px] w-[75%] rounded-[8px] border border-[#ffe69c] bg-[#fff3cd] px-[16px] py-[12px]">
+    <p class="mb-[8px] text-[#664d03]">{{ otpNotice }}</p>
+    <label for="otpCode">6-digit code:</label>
+    <input
+      id="otpCode"
+      name="otpCode"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="6"
+      [(ngModel)]="otpCode"
+      [ngModelOptions]="{standalone: true}"
+      class="block w-full rounded-[6px] border border-[#dee2e6] bg-white px-[12px] py-[6px] text-[16px] text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:shadow-[0_0_0_4px_rgba(13,110,253,0.25)]"
+      />
+    @if (otpError) {
+    <p class="mt-[8px] text-[#dc3545]">{{ otpError }}</p>
+    }
+    <button
+      type="button"
+      (click)="verifyOtp()"
+      [disabled]="otpBusy"
+      class="mt-[12px] rounded-[6px] bg-[#0aad0a] px-[16px] py-[8px] text-white disabled:opacity-60">
+      Verify code and sign in
+    </button>
+  </div>
+  }
+
   <!-- input -->
   <div class="mx-auto mb-[24px] w-[75%]">
     <label for="email">Email:</label>
